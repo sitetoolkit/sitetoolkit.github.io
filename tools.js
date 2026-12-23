@@ -170,38 +170,72 @@ fillUnits(true);
 }
 
 /* checklist */
+/* [key, title, points]. "!" = stop work when it is not OK. Add new points at the end of a list, so saved marks stay correct */
 const GROUPS=[
- ['Safety',['Workers wearing helmets, boots and gloves','Scaffolding tied, braced and with guard rails','Openings and edges covered or fenced','First-aid box stocked and easy to reach','Electrical cables off the ground and away from water']],
- ['Materials',['Cement stored dry, off the floor, oldest used first','Bricks soaked before laying','Sand and aggregate clean, no clay or rubbish','Steel rods stored off the ground, free of loose rust']],
- ['Formwork and steel',['Shuttering level, tight and well propped','Rod size and spacing match the drawing','Concrete cover blocks in place','Laps and hooks tied correctly']],
- ['Concrete and curing',['Mix ratio and water measured, not guessed','Concrete vibrated or compacted properly','Test cubes taken for important pours','Curing with water for at least 7 days']],
- ['Housekeeping',['Walkways clear of debris','Drinking water and toilet available for workers','Daily site diary updated']]];
-const ck=store.get('stk-check',{done:{},custom:[]});
-if(HAS.check)$('kGroup').innerHTML=GROUPS.map(g=>`<option>${g[0]}</option>`).join('');
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const allItems=()=>GROUPS.map(([g,items])=>[g,[...items.map((t,i)=>({id:g+'#'+i,t})),...ck.custom.filter(c=>c.g===g).map(c=>({id:c.id,t:c.t,custom:true}))]]);
-let armed=false;
+ ['people','People and safety gear',['Toolbox talk done today, and everyone knows the main dangers','New workers shown the dangers, the way out and the first-aid box','Everyone wears a helmet and safety boots, visitors too','Gloves, goggles, masks and ear protection used where the work needs them','Bright vests worn near vehicles and machines','!Nobody is working drunk, sick or very tired','!No children or outsiders in the work area']],
+ ['height','Working at height',['!Everyone who could fall 2 m or more has a guard rail or a harness','!Harnesses are clipped to a strong fixed point','!Floor openings, lift shafts and stair sides are covered or railed','!Slab and roof edges have guard rails','No loose tools or materials near an edge','Area below is closed off, and nobody walks under the work','!Work at height stops in strong wind, heavy rain or lightning']],
+ ['scaffold','Scaffolding and ladders',['!Scaffold stands on firm, level ground with base plates or boards','!Scaffold is braced and tied to the building','!Platforms are fully boarded, and the boards cannot slip','!Guard rails and toe boards on every working platform','Workers use a ladder or stairs, and do not climb the frame','Bricks and materials do not overload the platform','Scaffold checked today, and again after a storm or any change','Ladders are tied, set 1 out for every 4 up, and reach 1 m above the landing','No broken, painted-over or home-repaired ladders']],
+ ['dig','Excavation',['!Sides are sloped, stepped or shored if deeper than 1.2 m or if the soil is loose','!Underground cables and pipes found before digging','!Pit checked before anyone enters, and again after rain or an earthquake','Dug soil kept at least 0.6 m (2 ft) back from the edge','Vehicles and heavy materials kept well away from the edge','Barricade and signs around the pit, with light at night','A ladder is in the pit, close to the workers','Nearby walls and buildings are not losing their support']],
+ ['form','Formwork, steel and concreting',['!Props are straight, braced and on a firm base','!Nobody stands under the slab while concrete is placed','!Props are removed only when the engineer agrees','Steel bar ends are capped or bent where someone could fall on them','Nails removed from used timber','Boots and gloves worn for wet concrete, because cement burns the skin']],
+ ['power','Electricity',['!No damaged cables, bare wires or taped joints','!Cables kept off the ground and away from water','!Tools are protected by an RCD (ELCB), and its test button works','!People, steel bars and machines stay clear of overhead power lines','Boards are closed, dry and out of reach of the public','Machines and generator are earthed','Only an electrician makes connections']],
+ ['machine','Machines, lifting and vehicles',['Only trained people operate machines','!Guards are fitted on the mixer, saw and grinder','!Hooks, ropes and slings are sound, and the load is within the limit','!Nobody stands or walks under a hanging load','A helper guides vehicles when they reverse','People and vehicles have separate paths','Machines are switched off and unplugged before cleaning or repair']],
+ ['fire','Fire, gas and chemicals',['Fire extinguishers are full and easy to reach','!Welding and cutting are away from anything that can burn, and someone watches','!Gas cylinders stand upright, tied, and away from heat','Fuel, paint and thinner are closed and stored away from flames','!No generator, stove or charcoal fire in a closed room']],
+ ['help','Emergency and welfare',['First-aid box is full, and someone on site knows first aid','Emergency numbers are on display: 112, 110 and 113','Way out and meeting point are clear, and an ambulance can get in','Clean drinking water and clean toilets for workers','Accidents and near misses are written down and reported']],
+ ['order','Site order and the public',['Site is fenced, with warning signs at the entrance','Paths and stairs are clear, dry and well lit','Stacks are stable, and bricks are not higher than 2 m','Public and neighbours are protected from falling objects','Waste is removed daily and never thrown from a height']],
+ ['quality','Work quality',['Cement stored dry, off the floor, oldest used first','Bricks soaked before laying','Sand and aggregate clean, no clay or rubbish','Shuttering level and tight','Rod size, spacing and laps match the drawing','Concrete cover blocks in place','Mix ratio and water measured, not guessed','Concrete compacted, and test cubes taken for important pours','Curing with water for at least 7 days','Daily site diary updated']]];
+const ck=Object.assign({s:{},n:{},site:'',by:'',custom:null},store.get('stk-safety',{}));
+/* keep the points people added in the older checklist */
+if(!Array.isArray(ck.custom))ck.custom=(store.get('stk-check',{}).custom||[]).map(c=>({id:c.id,t:c.t}));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map((t,i)=>({id:k+'.'+i,t:t.replace(/^!/,''),stop:t[0]==='!'}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,own:true}))]]:[])];
+const keep=()=>store.set('stk-safety',ck);
+const MARK=[['ok','OK'],['fix','Fix'],['na','Not needed']];
+let armed=false,open0={people:1};
 function check(){
  if(!HAS.check)return;
- const groups=allItems();let total=0,done=0;
- $('kList').innerHTML=groups.map(([g,items])=>`<div class="group"><h3>${g}</h3>${items.map(it=>{total++;const on=!!ck.done[it.id];if(on)done++;
-  const id='k'+btoa(unescape(encodeURIComponent(it.id))).replace(/[^a-z0-9]/gi,'');
-  return `<div class="item${on?' done':''}"><input type="checkbox" id="${id}" data-id="${esc(it.id)}"${on?' checked':''}><label for="${id}">${esc(it.t)}</label>${it.custom?`<button type="button" data-del="${esc(it.id)}" aria-label="Remove item">Remove</button>`:''}</div>`}).join('')}</div>`).join('');
- $('kBig').innerHTML=`<span class="n">${done}</span><small>of ${total} done</small>`;
- $('kMeter').style.width=(total?done/total*100:0)+'%';
+ $('kSite').value=ck.site;$('kBy').value=ck.by;
+ $('kList').innerHTML=allItems().map(([k,g,l])=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Stop work</em>':''}</p><div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.map(([v,x])=>`<button type="button" data-m="${v}">${x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><input data-k="note" placeholder="What must be done, and by whom?" aria-label="Action for: ${esc(it.t)}" value="${esc(ck.n[it.id]||'')}" hidden></div>`).join('')}</details>`).join('');
+ marks();
+}
+function marks(){
+ const G=allItems(),c={ok:0,fix:0,na:0},bad=[];let total=0;
+ G.forEach(([k,g,l])=>{const el=$('kList').querySelector(`[data-g="${k}"]`);let done=0,fx=0;
+  l.forEach(it=>{total++;const m=ck.s[it.id],row=[...el.querySelectorAll('.kp')].find(x=>x.dataset.id===it.id);if(m){c[m]++;done++}if(m==='fix'){fx++;bad.push(it)}
+   row.dataset.m=m||'';row.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));row.querySelector('input').hidden=m!=='fix'});
+  const s=el.querySelector('.kc');s.textContent=fx?`${fx} to fix`:done===l.length?'Done':`${done} of ${l.length}`;s.className='kc'+(fx?' bad':done===l.length?' good':'');
+  const ab=el.querySelector('.kall');if(ab)ab.textContent=l.every(it=>ck.s[it.id]==='na')?'Undo':'Not on site today'});
+ const done=c.ok+c.fix+c.na;
+ $('kBig').innerHTML=`<span class="n">${done}</span><small>of ${total}</small>`;$('kMeter').style.width=(total?done/total*100:0)+'%';
+ $('kRows').innerHTML=[['OK',c.ok],['To fix',c.fix],['Not needed',c.na],['Not checked yet',total-done]].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
+ const st=bad.filter(b=>b.stop),ot=bad.filter(b=>!b.stop),ul=l=>`<ul>${l.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul>`;
+ $('kFix').innerHTML=(st.length?`<div class="kstop" role="alert"><b>Stop this work until it is fixed</b>${ul(st)}</div>`:'')+(ot.length?`<div class="kfixl"><b>To fix</b>${ul(ot)}</div>`:'');
  fit();
 }
+function report(){
+ const G=allItems(),all=G.flatMap(([k,g,l])=>l.map(it=>({...it,g}))),of=m=>all.filter(i=>(ck.s[i.id]||'')===m),fx=of('fix'),line=(i,n)=>`${n+1}. ${i.t}`+(ck.n[i.id]?`\n   Action: ${ck.n[i.id]}`:'');
+ const st=fx.filter(i=>i.stop),ot=fx.filter(i=>!i.stop),left=of('');
+ return ['SITE SAFETY INSPECTION',ck.site&&'Site: '+ck.site,'Date: '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),ck.by&&'Checked by: '+ck.by,
+  `OK: ${of('ok').length} | To fix: ${fx.length} | Not needed: ${of('na').length} | Not checked: ${left.length}`,
+  st.length&&'\nSTOP WORK UNTIL FIXED\n'+st.map(line).join('\n'),ot.length&&'\nTO FIX\n'+ot.map(line).join('\n'),
+  !fx.length&&of('ok').length&&'\nNothing to fix in the points checked.',
+  left.length&&'\nNOT CHECKED\n'+G.map(([k,g,l])=>[g,l.filter(i=>!ck.s[i.id]).length]).filter(x=>x[1]).map(x=>`- ${x[0]} (${x[1]})`).join('\n')].filter(Boolean).join('\n');
+}
 if(HAS.check){
-$('kList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)ck.done[id]=1;else delete ck.done[id];store.set('stk-check',ck);check()});
-$('kList').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;ck.custom=ck.custom.filter(c=>c.id!==id);delete ck.done[id];store.set('stk-check',ck);check()});
-$('kAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('kText').value.trim();if(!t)return;ck.custom.push({id:'c'+Date.now(),t,g:$('kGroup').value});$('kText').value='';store.set('stk-check',ck);check()});
-$('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Click again to untick all';setTimeout(()=>{armed=false;$('kReset').textContent='Untick all'},4000);return}
- armed=false;ck.done={};store.set('stk-check',ck);$('kReset').textContent='Untick all';check()});
+$('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.all){const l=allItems().find(g=>g[0]===b.dataset.all)[2],un=l.every(i=>ck.s[i.id]==='na');l.forEach(i=>{if(un)delete ck.s[i.id];else if(!ck.s[i.id]||ck.s[i.id]==='ok')ck.s[i.id]='na'});keep();marks();return}
+ const id=b.closest('.kp').dataset.id;
+ if('del' in b.dataset){ck.custom=ck.custom.filter(c=>c.id!==id);delete ck.s[id];delete ck.n[id];keep();check();return}
+ const m=b.dataset.m;if(ck.s[id]===m)delete ck.s[id];else ck.s[id]=m;keep();marks()});
+$('kList').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g){if(e.target.open)open0[g]=1;else delete open0[g]}},true);
+$('kList').addEventListener('input',e=>{const p=e.target.closest('.kp');if(!p)return;ck.n[p.dataset.id]=e.target.value;keep()});
+$('kSite').addEventListener('input',e=>{ck.site=e.target.value;keep()});$('kBy').addEventListener('input',e=>{ck.by=e.target.value;keep()});
+$('kAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('kText').value.trim();if(!t)return;ck.custom.push({id:'c'+Date.now(),t});$('kText').value='';open0.own=1;keep();check()});
+$('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Tap again to clear all marks';setTimeout(()=>{armed=false;$('kReset').textContent='Start new inspection'},4000);return}
+ armed=false;ck.s={};ck.n={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All marks cleared. Your own points are kept.';check()});
+if(navigator.share){$('kShare').hidden=false;$('kShare').addEventListener('click',()=>navigator.share({title:'Site safety inspection',text:report()}).catch(()=>{}))}else $('kCopy').className='primary';
 $('kCopy').addEventListener('click',async()=>{
- const d=new Date().toLocaleDateString('en-GB');
- const txt=`Site inspection ${d}\n`+allItems().map(([g,items])=>`\n${g}\n`+items.map(it=>`${ck.done[it.id]?'[x]':'[ ]'} ${it.t}`).join('\n')).join('\n');
- try{await navigator.clipboard.writeText(txt);$('kMsg').textContent='Summary copied. Paste it into WhatsApp, email or a report.'}
- catch(e){$('kMsg').textContent='Copying was blocked by the browser. Select the list and copy it by hand.'}
+ try{await navigator.clipboard.writeText(report());$('kMsg').textContent='Report copied. Paste it into WhatsApp, email or a document.'}
+ catch(e){$('kMsg').textContent='The browser blocked copying.'}
 });
 }
 
@@ -210,6 +244,6 @@ const fit=()=>document.querySelectorAll('.pane:not([hidden]) .big').forEach(el=>
 const fitRO=new ResizeObserver(fit);fitRO.observe(document.querySelector('main'));
 
 /* wire inputs */
-document.querySelectorAll('main input:not(#kText):not([type=checkbox]):not([data-k]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
+document.querySelectorAll('main input:not(#kText):not([data-k]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
 mat();emi();conv();check();fit();
 }
