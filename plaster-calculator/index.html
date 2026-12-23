@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plaster calculator: cement and sand for walls | Druk Quantity Calculator</title>
-<meta name="description" content="Free plaster calculator. Enter the wall area, thickness and mix to get bags of cement and cft of sand for inside and outside plaster, with a table for 100 sq ft.">
+<meta name="description" content="Free plaster calculator. Enter the wall, deduct doors and windows by the IS 1200 rule, and get bags of cement and cft of sand for inside and outside plaster.">
 <link rel="canonical" href="https://sitetoolkit.github.io/plaster-calculator/">
 <meta name="author" content="Ugyen Gayleg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Plaster calculator: cement and sand for walls">
-<meta property="og:description" content="Free plaster calculator. Enter the wall area, thickness and mix to get bags of cement and cft of sand for inside and outside plaster, with a table for 100 sq ft.">
+<meta property="og:description" content="Free plaster calculator. Enter the wall, deduct doors and windows by the IS 1200 rule, and get bags of cement and cft of sand for inside and outside plaster.">
 <meta property="og:url" content="https://sitetoolkit.github.io/plaster-calculator/">
 <meta property="og:site_name" content="Druk Quantity Calculator">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Plaster calculator", "url": "https://sitetoolkit.github.io/plaster-calculator/", "description": "Free plaster calculator. Enter the wall area, thickness and mix to get bags of cement and cft of sand for inside and outside plaster, with a table for 100 sq ft.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Plaster calculator", "item": "https://sitetoolkit.github.io/plaster-calculator/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Plaster calculator", "url": "https://sitetoolkit.github.io/plaster-calculator/", "description": "Free plaster calculator. Enter the wall, deduct doors and windows by the IS 1200 rule, and get bags of cement and cft of sand for inside and outside plaster.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Plaster calculator", "item": "https://sitetoolkit.github.io/plaster-calculator/"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tools.css?v=2">
+<link rel="stylesheet" href="../tools.css?v=3">
 </head>
 <body data-page="plaster-calculator" data-kinds="plaster">
 <header class="hero small"><div class="wrap">
  <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Druk Quantity Calculator</a></div>
  <h1>Plaster calculator</h1>
- <p>Enter the area, thickness and mix to get the cement and sand for your plaster work.</p>
+ <p>Enter the wall, deduct doors and windows by the usual rule, and get the cement and sand to order.</p>
 </div></header>
 <nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../brick-calculator/">Bricks</a><a href="../concrete-calculator/">Concrete</a><a href="../plaster-calculator/" aria-current="page">Plaster</a><a href="../emi-calculator/">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/">Checklist</a></div></nav>
 <main><div class="wrap">
@@ -29,20 +29,35 @@
  <div class="grid">
   <div>
    <h2>Your plaster work</h2>
-   <p class="lead">Measure the area of all walls you will plaster.</p>
+   <p class="lead">Enter the full wall, then add its doors and windows.</p>
    <div class="fields" style="margin-bottom:16px"><div class="full"><label for="mU">Measure in</label><select id="mU"><option value="ft">Feet and inches (ft, in, sq ft)</option><option value="m">Metres and millimetres (m, mm, m²)</option></select></div></div>
    <div class="fields" data-for="plaster">
-    <div class="full"><label for="pA">Plaster area (<span data-u="area">sq ft</span>)</label><input id="pA" type="number" inputmode="decimal" min="0" value="400"></div>
+    <div class="full"><label for="pBy">Enter the wall by</label><select id="pBy"><option value="size">Length and height</option><option value="area">Area I already know</option></select></div>
+    <div data-by="size"><label for="pL">Total wall length (<span data-u="len">ft</span>)</label><input id="pL" type="number" inputmode="decimal" min="0" value="20"></div>
+    <div data-by="size"><label for="pH">Wall height (<span data-u="len">ft</span>)</label><input id="pH" type="number" inputmode="decimal" min="0" value="10"></div>
+    <div class="full" data-by="area" hidden><label for="pA">Wall area, one face (<span data-u="area">sq ft</span>)</label><input id="pA" type="number" inputmode="decimal" min="0" value="200"></div>
+    <div class="full"><label for="pF">Plaster on</label><select id="pF"><option value="both">Both faces, same plaster</option><option value="diff">One face, other face has different plaster</option><option value="bare">One face, other face is not plastered</option></select></div>
     <div><label for="pT">Thickness</label><select id="pT"><option value="12" selected>12 mm (½ inch), inside</option><option value="20">20 mm (¾ inch), outside</option></select></div>
     <div><label for="pMix">Mix (cement : sand)</label><select id="pMix"><option value="4" selected>1 : 4</option><option value="6">1 : 6</option></select></div>
     <div class="full"><label for="pW">Wastage (%)</label><input id="pW" type="number" inputmode="decimal" min="0" value="5"></div>
+    <div class="full ded" role="group" aria-labelledby="qHead">
+     <h3 id="qHead">Deductions</h3>
+     <p>Tap what is in the wall. The IS 1200 rule decides how much to deduct.</p>
+     <div class="dadd" id="qAdd"></div>
+     <div id="qList"></div>
+     <div class="fields" id="qMore" hidden>
+      <div class="full"><label for="pFr">Door and window frames are</label><select id="pFr"><option value="mid">In the middle of the wall</option><option value="near">Nearer to this face</option><option value="far">Nearer to the other face</option><option value="full">As wide as the wall</option></select></div>
+      <div class="full" id="pSW"><label for="pS">Width of the sides to plaster (<span data-u="thk">inch</span>), openings above 3 m²</label><input id="pS" type="number" inputmode="decimal" min="0" value="4"></div>
+     </div>
+     <p class="dwarn" id="qWarn" role="alert" hidden>The deductions are bigger than the wall. Check the sizes.</p>
+    </div>
    </div>
   </div>
   <div class="result" aria-live="polite">
    <p class="biglabel" id="mBigLabel"></p>
    <div class="big" id="mBig"></div>
    <ul class="rows" id="mRows"></ul>
-   <p class="note">Uses a dry-volume factor of 1.33 and 50 kg cement bags. Take off doors and windows, and add their sides if you plaster them.</p>
+   <p class="note">Uses a dry-volume factor of 1.33 and 50 kg cement bags. Deductions follow the usual IS 1200 (Part 12) rule.</p>
   </div>
  </div>
 </section>
@@ -50,13 +65,23 @@
 <h2>Cement and sand for 100 sq ft of plaster</h2>
 <p>These figures include 5% wastage.</p>
 <div class="scroll"><table><thead><tr><th>Thickness and mix</th><th>Cement</th><th>Sand</th></tr></thead><tbody><tr><td>12 mm, 1 : 4</td><td>0.90 bags</td><td>4.4 cft</td></tr><tr><td>12 mm, 1 : 6</td><td>0.64 bags</td><td>4.7 cft</td></tr><tr><td>20 mm, 1 : 4</td><td>1.50 bags</td><td>7.3 cft</td></tr><tr><td>20 mm, 1 : 6</td><td>1.07 bags</td><td>7.9 cft</td></tr></tbody></table></div>
-<h2>How to measure a room</h2>
-<ol><li>Add the lengths of all four walls.</li><li>Multiply by the height.</li><li>Subtract doors and windows.</li><li>Add the ceiling only if you will plaster it.</li></ol>
-<div class="ex"><b>Example: a room 12 ft × 10 ft, 10 ft high, inside walls only</b>
-Walls = 2 × (12 + 10) × 10 = 440 sq ft<br>
-Door 3 ft × 7 ft = 21 sq ft, window 4 ft × 4 ft = 16 sq ft<br>
-Net area = 403 sq ft, 12 mm thick, mix 1 : 4<br>
-Order <b style="display:inline">3.6 bags of cement</b> and <b style="display:inline">17.7 cft of sand</b></div>
+<h2>How doors and windows are deducted</h2>
+<p>Quantity estimates usually follow IS 1200 (Part 12). The size of <b>one</b> opening decides the rule, not the total of all of them.</p>
+<div class="scroll"><table><thead><tr><th>One opening</th><th>Deduct</th><th>Add the sides</th></tr></thead><tbody><tr><td>Up to 0.5 m² (5.4 sq ft)</td><td>Nothing</td><td>No</td></tr><tr><td>0.5 to 3 m² (5.4 to 32.3 sq ft)</td><td>One face only</td><td>No</td></tr><tr><td>Above 3 m² (32.3 sq ft)</td><td>Both faces</td><td>Yes, measured</td></tr></tbody></table></div>
+<p>This is for the same plaster on both faces. In the middle size the face that you do not deduct makes up for the sides, so you do not measure them.</p>
+<h3>If only one face has this plaster</h3>
+<ul><li>Other face has a different plaster, frame in the middle: deduct half of the opening from each face.</li><li>Other face is not plastered, frame in the middle: no deduction.</li><li>Frame nearer to this face: deduct the full opening. Frame nearer to the other face: no deduction.</li><li>Frame as wide as the wall: deduct the full opening from every plastered face.</li></ul>
+<p>The calculator does this for you and writes the rule under each item.</p>
+<div class="ex"><b>Example 1: wall 20 ft × 10 ft, same plaster on both faces</b>
+Wall = 2 × 20 × 10 = 400 sq ft<br>
+Door 3 × 7 = 21 sq ft (1.95 m²): one face, deduct 21 sq ft<br>
+Window 4 × 4 = 16 sq ft (1.49 m²): one face, deduct 16 sq ft<br>
+Net area = 400 − 21 − 16 = 363 sq ft, 12 mm thick, mix 1 : 4<br>
+Order <b style="display:inline">3.3 bags of cement</b> and <b style="display:inline">16.0 cft of sand</b></div>
+<div class="ex"><b>Example 2: the same wall with one big window, 6 ft × 6 ft</b>
+Window = 36 sq ft (3.34 m²), above 3 m²: deduct 2 × 36 = 72 sq ft<br>
+Sides, 4 in wide: (2 × 6 + 2 × 6) × 0.333 = 8 sq ft, add<br>
+Net area = 400 − 72 + 8 = <b style="display:inline">336 sq ft</b></div>
 <h2>Common questions</h2>
 <h3>Which thickness should I use?</h3>
 <p>12 mm is usual for inside walls and 20 mm for outside walls. A rough or uneven wall needs more, because the plaster also fills the hollows. If your wall is uneven, raise the wastage.</p>
@@ -67,6 +92,6 @@ Order <b style="display:inline">3.6 bags of cement</b> and <b style="display:inl
 </div>
 </div></main>
 <footer><div class="wrap"><span>Druk Quantity Calculator · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
-<script src="../tools.js?v=2"></script>
+<script src="../tools.js?v=3"></script>
 </body>
 </html>

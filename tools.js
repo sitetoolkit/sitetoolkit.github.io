@@ -20,13 +20,27 @@ if($('cGroups')){const m=saved.mU==='m',dv=(t,v)=>!m||t==='n'?v:+(t==='len'?v*0.
  $('cGroups').innerHTML=Object.entries(EL).map(([k,e])=>`<div class="fields" data-for="${k}">${e.f.map(([c,l,t,v])=>`<div><label for="c${k}${c}">${l}${t==='n'?'':` (<span data-u="${t}">${t==='len'?(m?'m':'ft'):(m?'mm':'inch')}</span>)`}</label><input id="c${k}${c}" type="number" inputmode="${t==='n'?'numeric':'decimal'}" min="0" value="${dv(t,v)}"></div>`).join('')}<div><label for="c${k}S">Steel (% of volume)</label><input id="c${k}S" type="number" inputmode="decimal" min="0" step="0.1" value="${e.steel}"></div></div>`).join('')}
 document.querySelectorAll('main input[id]:not(#kText), main select[id]:not(#kGroup):not(#uF):not(#uT):not(#eC)').forEach(el=>{if(saved[el.id]!=null)el.value=saved[el.id]});
 if($('bT')&&!$('bT').value)$('bT').value='0.2';
-const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText):not([data-k]), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;o.ded=ded;store.set('stk-'+PAGE,o)};
+const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText):not([data-k]), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;o.ded=ded;o.pded=pded;store.set('stk-'+PAGE,o)};
 
-/* deductions from the brick wall: [name, first size label, second size label, default sizes in ft] */
+/* deductions: [name, first size label, second size label, default sizes in ft] */
 const DT={door:['Door','Width','Height',3,7],window:['Window','Width','Height',4,4],column:['Column','Width','Height',1,'H'],beam:['Beam','Length','Depth','L',1],lintel:['Lintel','Length','Depth',5,0.5],other:['Other','Width','Height',2,2]};
-let ded=(Array.isArray(saved.ded)?saved.ded:[]).filter(d=>d&&DT[d.t]).map(d=>({t:d.t,n:d.n,a:d.a,b:d.b}));
+const PT={door:['Door','Width','Height',3,7],window:['Window','Width','Height',4,4],vent:['Ventilator','Width','Height',2,1.5],pass:['Open passage','Width','Height',4,7],bare:['Not plastered','Length','Height',10,3]};
+const clean=(a,T)=>(Array.isArray(a)?a:[]).filter(d=>d&&Object.hasOwn(T,d.t)).map(d=>({t:d.t,n:d.n,a:d.a,b:d.b}));
+const ded=clean(saved.ded,DT),pded=clean(saved.pded,PT);
 const pos=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:0};
-const dArea=d=>pos(d.n)*pos(d.a)*pos(d.b);
+/* brick wall, IS 1200 part 3: openings up to 0.1 m² each are not deducted. e = area of one in m² */
+function brickCut(d,e){const small=['door','window','other'].includes(d.t)&&e>0&&e<=0.1+1e-9;return {cut:small?0:e,how:small?'Up to 0.1 m² each: not deducted':''}}
+/* plaster, IS 1200 part 12: the size of one opening decides the deduction. a, b in m; both = plaster on both faces */
+function plasCut(d,a,b,face,frame,side){
+ const e=a*b,both=face==='both',faces=both?2:1;if(!e)return {cut:0,add:0,how:''};
+ if(d.t==='bare')return {cut:e,add:0,how:'Deducted in full, on one face'};
+ if(d.t==='pass')frame='mid';
+ if(e<=0.5+1e-9)return {cut:0,add:0,how:'Up to 0.5 m² each: not deducted'};
+ if(e<=3+1e-9){const f=frame==='full'?faces:both||frame==='near'?1:face==='diff'&&frame==='mid'?0.5:0;
+  return {cut:e*f,add:0,how:'0.5 to 3 m² each: '+(f===2?'both faces deducted':f===0.5?'half deducted on this face':f===0?'no deduction on this face':both?'one face deducted, sides not added':'deducted on this face, sides not added')}}
+ const w=frame==='full'?0:side,run=2*b+a*(d.t==='window'||d.t==='vent'?2:1);
+ return {cut:e*faces,add:run*w,big:frame!=='full',how:'Above 3 m² each: '+(both?'both faces':'this face')+' deducted'+(w?', sides added':'')};
+}
 
 /* materials */
 const FT=0.3048,BAG=0.0347,CFT=35.315,SQFT=0.09290304;
@@ -37,6 +51,9 @@ const LBL={len:['ft','m'],thk:['inch','mm'],area:['sq ft','m²']};
 const two=(a,ua,b,ub,da=1,db=2)=>`${fmt(a,da)} ${ua} <span class="sub">(${fmt(b,db)} ${ub})</span>`;
 const cemTxt=bags=>two(bags,'bags',bags*50,'kg',1,0);
 const volTxt=m3=>two(m3*CFT,'cft',m3,'m³',1,2);
+function showCuts(p,arr,cuts){document.querySelectorAll('#'+p+'List .drow').forEach((el,i)=>{const d=arr[i];if(!d)return;
+ el.querySelector('[data-sum]').textContent=fmt(pos(d.n)*pos(d.a)*pos(d.b),isM()?2:1)+' '+LBL.area[isM()?1:0];
+ const h=el.querySelector('.dhow');h.textContent=cuts[i].how;h.hidden=!cuts[i].how})}
 function mat(){
  if(!HAS.mat)return;
  document.querySelectorAll('[data-u]').forEach(s=>s.textContent=LBL[s.dataset.u][isM()?1:0]);
@@ -46,12 +63,12 @@ function mat(){
  if(kind==='brick'){
   const cu=$('bT').value==='custom';$('bTcWrap').hidden=!cu;
   const w=1+num('bW')/100,t=cu?num('bTc')*(isM()?0.001:0.0254):+$('bT').value,s=+$('bMix').value;
-  const G=L('bL')*L('bH'),D=ded.reduce((x,d)=>x+dArea(d),0)*(isM()?1:SQFT),A=Math.max(G-D,0),V=A*t;
+  const G=L('bL')*L('bH'),k=isM()?1:FT,cuts=ded.map(d=>brickCut(d,pos(d.a)*pos(d.b)*k*k)),D=cuts.reduce((x,c,i)=>x+c.cut*pos(ded[i].n),0),A=Math.max(G-D,0),V=A*t;
   const bricks=V*500,wet=Math.max(V-bricks*0.001539,0),dry=wet*1.33,cem=dry/(1+s);
   label='Bricks needed';big='<span class="n">'+fmt(Math.ceil(bricks*w))+'</span><small>pcs</small>';
   rows=[['Cement',cemTxt(cem/BAG*w)],['Sand',volTxt(cem*s*w)],['Wall area',two(G/SQFT,'sq ft',G,'m²',0,2)],...(D?[['Deductions','− '+two(D/SQFT,'sq ft',D,'m²',1,2)],['Net wall area',two(A/SQFT,'sq ft',A,'m²',1,2)]]:[]),[D?'Net volume':'Wall volume',volTxt(V)]];
   $('dWarn').hidden=!(D>G);$('dTip').hidden=!(ded.some(d=>d.t==='column')&&ded.some(d=>d.t==='beam'));
-  document.querySelectorAll('#dList [data-sum]').forEach((el,i)=>el.textContent=fmt(dArea(ded[i]),isM()?2:1)+' '+LBL.area[isM()?1:0]);
+  showCuts('d',ded,cuts);
  }else if(EL[kind]){
   const e=EL[kind],u=t=>t==='len'?(isM()?1:FT):t==='thk'?(isM()?0.001:0.0254):1,g={};
   e.f.forEach(([c,,t])=>g[c]=num('c'+kind+c)*u(t));
@@ -61,33 +78,39 @@ function mat(){
   rows=[['Grade',mix.options[mix.selectedIndex].text.split(',')[0]],['Cement weight',fmt(bags*50)+' kg'],['Sand',volTxt(dry*sa/sum*w)],['Aggregate',volTxt(dry*ag/sum*w)],['Steel (rod)',two(steel,'kg',steel/1000,'tonnes',0,2)],['Concrete volume',volTxt(V)]];
  }else{
   const w=1+num('pW')/100,s=+$('pMix').value;
-  const A=num('pA')*(isM()?1:SQFT),V=A*(+$('pT').value/1000),dry=V*1.33,cem=dry/(1+s);
+  const byA=$('pBy').value==='area',face=$('pF').value,k=isM()?1:FT;
+  document.querySelectorAll('[data-by]').forEach(el=>el.hidden=(el.dataset.by==='area')!==byA);
+  const G=(byA?num('pA')*(isM()?1:SQFT):L('pL')*L('pH'))*(face==='both'?2:1);
+  const cuts=pded.map(d=>plasCut(d,pos(d.a)*k,pos(d.b)*k,face,$('pFr').value,num('pS')*(isM()?0.001:0.0254)));
+  const sum=q=>cuts.reduce((x,c,i)=>x+c[q]*pos(pded[i].n),0),D=sum('cut'),S=sum('add'),A=Math.max(G-D,0)+S;
+  $('qMore').hidden=!pded.some(d=>d.t!=='bare');$('pSW').hidden=!cuts.some(c=>c.big);$('qWarn').hidden=!(D>G);showCuts('q',pded,cuts);
+  const V=A*(+$('pT').value/1000),dry=V*1.33,cem=dry/(1+s);
   label='Cement needed';big='<span class="n">'+fmt(cem/BAG*w,1)+'</span><small>bags</small>';
-  rows=[['Cement weight',fmt(cem/BAG*w*50)+' kg'],['Sand',volTxt(cem*s*w)],['Plaster area',two(A/SQFT,'sq ft',A,'m²',0,2)],['Plaster volume',volTxt(V)]];
+  rows=[['Cement weight',fmt(cem/BAG*w*50)+' kg'],['Sand',volTxt(cem*s*w)],...(pded.length?[[face==='both'?'Wall area, 2 faces':'Wall area',two(G/SQFT,'sq ft',G,'m²',0,2)],['Deductions','− '+two(D/SQFT,'sq ft',D,'m²',1,2)],...(S?[['Sides added','+ '+two(S/SQFT,'sq ft',S,'m²',1,2)]]:[]),['Net plaster area',two(A/SQFT,'sq ft',A,'m²',1,2)]]:[['Plaster area',two(A/SQFT,'sq ft',A,'m²',0,2)]]),['Plaster volume',volTxt(V)]];
  }
  $('mBigLabel').textContent=label;$('mBig').innerHTML=big;
  $('mRows').innerHTML=rows.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('');
 }
 document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;mat();remember();fit()}));
-function drawDed(){
- const u=LBL.len[isM()?1:0];
- $('dList').innerHTML=ded.map((d,i)=>{const t=DT[d.t],f=(k,l,m)=>`<div><label for="d${k}_${i}">${l}</label><input id="d${k}_${i}" data-row="${i}" data-k="${k}" type="number" inputmode="${m}" min="0" value="${d[k]===''||d[k]==null?'':pos(d[k])}"></div>`;
-  return `<div class="drow"><div class="dtop"><b>${t[0]}</b><span data-sum></span><button type="button" data-rm="${i}" aria-label="Remove ${t[0].toLowerCase()}">Remove</button></div><div class="dnum">${f('n','Nos','numeric')}${f('a',`${t[1]} (${u})`,'decimal')}${f('b',`${t[2]} (${u})`,'decimal')}</div></div>`}).join('');
+function dedBox(p,T,arr,idL,idH){
+ const box=$(p+'Add'),list=$(p+'List');if(!box)return ()=>{};
+ const draw=()=>{const u=LBL.len[isM()?1:0];
+  list.innerHTML=arr.map((d,i)=>{const t=T[d.t],f=(k,l,m)=>`<div><label for="${p}${k}_${i}">${l}</label><input id="${p}${k}_${i}" data-row="${i}" data-k="${k}" type="number" inputmode="${m}" min="0" value="${d[k]===''||d[k]==null?'':pos(d[k])}"></div>`;
+   return `<div class="drow"><div class="dtop"><b>${t[0]}</b><span data-sum></span><button type="button" data-rm="${i}" aria-label="Remove ${t[0].toLowerCase()}">Remove</button></div><div class="dnum">${f('n','Nos','numeric')}${f('a',`${t[1]} (${u})`,'decimal')}${f('b',`${t[2]} (${u})`,'decimal')}</div><p class="dhow" hidden></p></div>`}).join('')};
+ const redo=()=>{draw();mat();remember();fit()};
+ box.innerHTML=Object.entries(T).map(([k,t])=>`<button type="button" data-add="${k}">+ ${t[0]}</button>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const t=T[b.dataset.add];
+  const size=v=>v==='H'?num(idH):v==='L'?num(idL):isM()?+(v*FT).toFixed(2):v;
+  arr.push({t:b.dataset.add,n:1,a:size(t[3]),b:size(t[4])});redo()});
+ list.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;arr.splice(+b.dataset.rm,1);redo();box.firstElementChild.focus({preventScroll:true})});
+ list.addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;arr[i.dataset.row][i.dataset.k]=i.value;mat();remember();fit()});
+ draw();return draw;
 }
-if($('dAdd')){
- $('dAdd').innerHTML=Object.entries(DT).map(([k,t])=>`<button type="button" data-add="${k}">+ ${t[0]}</button>`).join('');
- const redo=()=>{drawDed();mat();remember();fit()};
- $('dAdd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const t=DT[b.dataset.add];
-  const size=v=>v==='H'?num('bH'):v==='L'?num('bL'):isM()?+(v*FT).toFixed(2):v;
-  ded.push({t:b.dataset.add,n:1,a:size(t[3]),b:size(t[4])});redo()});
- $('dList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;ded.splice(+b.dataset.rm,1);redo();$('dAdd').firstElementChild.focus({preventScroll:true})});
- $('dList').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;ded[i.dataset.row][i.dataset.k]=i.value;mat();remember();fit()});
- drawDed();
-}
+const drawB=dedBox('d',DT,ded,'bL','bH'),drawP=dedBox('q',PT,pded,'pL','pH');
 let prevU=HAS.mat?$('mU').value:'ft';
 if(HAS.mat)$('mU').addEventListener('input',()=>{const toM=isM();if(toM===(prevU==='m'))return;prevU=$('mU').value;
  const conv=(ids,f)=>ids.forEach(id=>{if(!$(id))return;const v=parseFloat($(id).value);if(isFinite(v))$(id).value=+(toM?v*f:v/f).toFixed(toM?4:2)});
- conv(['bL','bH'],FT);ded.forEach(d=>['a','b'].forEach(k=>{const v=parseFloat(d[k]);if(isFinite(v))d[k]=+(toM?v*FT:v/FT).toFixed(toM?4:2)}));if($('dAdd'))drawDed();conv(['bTc'],25.4);conv(['pA'],SQFT);
+ conv(['bL','bH','pL','pH'],FT);[...ded,...pded].forEach(d=>['a','b'].forEach(k=>{const v=parseFloat(d[k]);if(isFinite(v))d[k]=+(toM?v*FT:v/FT).toFixed(toM?4:2)}));drawB();drawP();conv(['bTc','pS'],25.4);conv(['pA'],SQFT);
  Object.entries(EL).forEach(([k,e])=>e.f.forEach(([c,,t])=>{if(t==='len')conv(['c'+k+c],FT);if(t==='thk')conv(['c'+k+c],25.4)}));mat();remember();fit()});
 
 /* EMI */
