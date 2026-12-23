@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Construction site safety checklist for engineers and supervisors | Druk Quantity Calculator</title>
-<meta name="description" content="Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Mark points on your phone and share the report.">
+<meta name="description" content="Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Answer Yes or No on your phone and share a PDF report.">
 <link rel="canonical" href="https://sitetoolkit.github.io/site-checklist/">
 <meta name="author" content="Ugyen Gayleg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Construction site safety checklist for engineers and supervisors">
-<meta property="og:description" content="Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Mark points on your phone and share the report.">
+<meta property="og:description" content="Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Answer Yes or No on your phone and share a PDF report.">
 <meta property="og:url" content="https://sitetoolkit.github.io/site-checklist/">
 <meta property="og:site_name" content="Druk Quantity Calculator">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Site safety checklist", "url": "https://sitetoolkit.github.io/site-checklist/", "description": "Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Mark points on your phone and share the report.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Site safety checklist", "item": "https://sitetoolkit.github.io/site-checklist/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Site safety checklist", "url": "https://sitetoolkit.github.io/site-checklist/", "description": "Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Answer Yes or No on your phone and share a PDF report.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Site safety checklist", "item": "https://sitetoolkit.github.io/site-checklist/"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tools.css?v=4">
+<link rel="stylesheet" href="../tools.css?v=5">
 </head>
 <body data-page="site-checklist" data-kinds="">
 <header class="hero small"><div class="wrap">
  <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Druk Quantity Calculator</a></div>
  <h1>Construction site safety checklist</h1>
- <p>For site engineers and supervisors. Mark each point on your phone, write who will fix it, and send the report.</p>
+ <p>For site engineers and supervisors. Answer simple Yes or No questions on your phone and send the report as a PDF.</p>
 </div></header>
 <nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../brick-calculator/">Bricks</a><a href="../concrete-calculator/">Concrete</a><a href="../plaster-calculator/">Plaster</a><a href="../emi-calculator/">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/" aria-current="page">Checklist</a></div></nav>
 <main><div class="wrap">
@@ -29,7 +29,7 @@
  <div class="grid">
   <div>
    <h2>Your inspection</h2>
-   <p class="lead">Open a section, walk the site and mark each point. Items marked "Stop work" can kill.</p>
+   <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write what to do.</p>
    <div class="fields">
     <div><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
     <div><label for="kBy">Checked by</label><input id="kBy" data-k="by" autocomplete="name" placeholder="Your name"></div>
@@ -47,8 +47,8 @@
    <ul class="rows" id="kRows"></ul>
    <div id="kFix"></div>
    <div class="actions">
-    <button type="button" class="primary" id="kShare" hidden>Share report</button>
-    <button type="button" id="kCopy">Copy report</button>
+    <button type="button" class="primary" id="kShare" hidden>Share PDF report</button>
+    <button type="button" id="kSave">Save PDF</button>
     <button type="button" id="kReset">Start new inspection</button>
    </div>
    <p class="note" id="kMsg" role="status">Saved in this browser only.</p>
@@ -58,9 +58,9 @@
 </section>
 <div class="text">
 <h2>How to use it on site</h2>
-<ol><li>Enter the site and your name.</li><li>Open a section. If that work is not happening, press <b>Not on site today</b>.</li><li>Mark each point <b>OK</b>, <b>Fix</b> or <b>Not needed</b>.</li><li>For every <b>Fix</b>, write what must be done and by whom.</li><li>Press <b>Share report</b> or <b>Copy report</b> and send it to your team.</li><li>Check the fixed points first on the next visit.</li></ol>
+<ol><li>Write the site and your name.</li><li>Open a section and answer each question.</li><li><b>Yes</b> means it is safe. <b>No</b> means it must be fixed. <b>Not here</b> means this work is not on your site.</li><li>For every <b>No</b>, write what to do and who will do it.</li><li>Press <b>Share PDF report</b> and choose WhatsApp or email. On a computer, press <b>Save PDF</b>.</li><li>Next time, check the fixed points first.</li></ol>
 <h2>When to stop work</h2>
-<p>If a point marked "Stop work" is not OK, take people out of the danger first. Then fix it, check it yourself, and only then let the work start again. Do not leave it for the end of the day.</p>
+<p>If you answer <b>No</b> to a question marked <b>Danger</b>, take people out of the danger first. Then fix it, check it yourself, and only then let the work start again. Do not leave it for the end of the day.</p>
 <h2>Numbers to remember</h2>
 <div class="scroll"><table><thead><tr><th>Check</th><th>Good practice</th></tr></thead><tbody><tr><td>Protection against falls</td><td>From 2 m, and lower over water, steel bars or machines</td></tr><tr><td>Guard rail</td><td>About 1 m high, with a middle rail and a toe board of 150 mm</td></tr><tr><td>Ladder angle</td><td>1 out for every 4 up</td></tr><tr><td>Ladder top</td><td>1 m above the landing</td></tr><tr><td>Trench support</td><td>Deeper than 1.2 m, or any depth in loose soil</td></tr><tr><td>Dug soil</td><td>At least 0.6 m (2 ft) from the edge</td></tr><tr><td>Brick stacks</td><td>Not higher than 2 m</td></tr><tr><td>RCD (ELCB) for hand tools</td><td>30 mA</td></tr></tbody></table></div>
 <p>These are common good-practice figures. If the current Bhutan regulation, your contract or your safety plan is stricter, follow that.</p>
@@ -75,12 +75,12 @@
 <h3>Can I add my own points?</h3>
 <p>Yes. Type the point under the list and press Add. It stays in your browser for the next inspection.</p>
 <h3>Who can see my inspection?</h3>
-<p>Only you. It is saved in your browser and is not sent anywhere until you share or copy the report.</p>
+<p>Only you. It is saved in your browser and is not sent anywhere until you share the report.</p>
 <h3>Does this replace an official inspection?</h3>
 <p>No. It is a daily aid for the site team. A competent person must still check scaffolds, lifting gear, excavations and electrical work.</p>
 </div>
 </div></main>
 <footer><div class="wrap"><span>Druk Quantity Calculator · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
-<script src="../tools.js?v=4"></script>
+<script src="../tools.js?v=5"></script>
 </body>
 </html>

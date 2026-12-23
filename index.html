@@ -105,6 +105,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .kg summary b{flex:1}.kc{flex:none;font-size:13px;font-weight:600;color:var(--mute)}.kc.good{color:light-dark(#1f6b3a,#7fd19b)}.kc.bad{color:light-dark(#9e3b26,#f0a08c)}
 .kall{min-height:44px;margin:0 0 4px;padding:6px 12px;font-size:14px}
 .kp{padding:12px 0;border-top:1px solid var(--line)}.kp p{margin:0 0 8px}
+.kp .kh{margin:-4px 0 8px;font-size:14px;color:var(--mute)}.knext{width:100%;margin:4px 0 14px}.kg{scroll-margin-top:8px}
 .kp em{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--brick);color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
 .km{display:flex;flex-wrap:wrap;gap:6px}.km button{min-width:62px;padding:8px 12px;font-size:15px}
 .km [data-m=ok][aria-pressed=true]{background:#1f6b3a;border-color:#1f6b3a;color:#fff}.km [data-m=fix][aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}.km [data-m=na][aria-pressed=true]{background:#5c534d;border-color:#5c534d;color:#fff}
@@ -336,7 +337,7 @@ footer b{color:var(--ink)}
  <div class="grid">
   <div>
    <h2>Site safety checklist</h2>
-   <p class="lead">Open a section, walk the site and mark each point. Items marked "Stop work" can kill.</p>
+   <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write what to do.</p>
    <div class="fields">
     <div><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
     <div><label for="kBy">Checked by</label><input id="kBy" data-k="by" autocomplete="name" placeholder="Your name"></div>
@@ -354,8 +355,8 @@ footer b{color:var(--ink)}
    <ul class="rows" id="kRows"></ul>
    <div id="kFix"></div>
    <div class="actions">
-    <button type="button" class="primary" id="kShare" hidden>Share report</button>
-    <button type="button" id="kCopy">Copy report</button>
+    <button type="button" class="primary" id="kShare" hidden>Share PDF report</button>
+    <button type="button" id="kSave">Save PDF</button>
     <button type="button" id="kReset">Start new inspection</button>
    </div>
    <p class="note" id="kMsg" role="status">Saved in this browser only.</p>
@@ -668,30 +669,106 @@ $('uSwap').addEventListener('click',()=>{const f=$('uF').value;$('uF').value=$('
 fillUnits(true);
 
 /* checklist */
-/* [key, title, points]. "!" = stop work when it is not OK. Add new points at the end of a list, so saved marks stay correct */
+/* [key, title, points]; a point is [question, what is wrong when the answer is no, explanation]. "!" = stop work when the answer is no. Add new points at the end of a list, so saved marks stay correct */
 const GROUPS=[
- ['people','People and safety gear',['Toolbox talk done today, and everyone knows the main dangers','New workers shown the dangers, the way out and the first-aid box','Everyone wears a helmet and safety boots, visitors too','Gloves, goggles, masks and ear protection used where the work needs them','Bright vests worn near vehicles and machines','!Nobody is working drunk, sick or very tired','!No children or outsiders in the work area']],
- ['height','Working at height',['!Everyone who could fall 2 m or more has a guard rail or a harness','!Harnesses are clipped to a strong fixed point','!Floor openings, lift shafts and stair sides are covered or railed','!Slab and roof edges have guard rails','No loose tools or materials near an edge','Area below is closed off, and nobody walks under the work','!Work at height stops in strong wind, heavy rain or lightning']],
- ['scaffold','Scaffolding and ladders',['!Scaffold stands on firm, level ground with base plates or boards','!Scaffold is braced and tied to the building','!Platforms are fully boarded, and the boards cannot slip','!Guard rails and toe boards on every working platform','Workers use a ladder or stairs, and do not climb the frame','Bricks and materials do not overload the platform','Scaffold checked today, and again after a storm or any change','Ladders are tied, set 1 out for every 4 up, and reach 1 m above the landing','No broken, painted-over or home-repaired ladders']],
- ['dig','Excavation',['!Sides are sloped, stepped or shored if deeper than 1.2 m or if the soil is loose','!Underground cables and pipes found before digging','!Pit checked before anyone enters, and again after rain or an earthquake','Dug soil kept at least 0.6 m (2 ft) back from the edge','Vehicles and heavy materials kept well away from the edge','Barricade and signs around the pit, with light at night','A ladder is in the pit, close to the workers','Nearby walls and buildings are not losing their support']],
- ['form','Formwork, steel and concreting',['!Props are straight, braced and on a firm base','!Nobody stands under the slab while concrete is placed','!Props are removed only when the engineer agrees','Steel bar ends are capped or bent where someone could fall on them','Nails removed from used timber','Boots and gloves worn for wet concrete, because cement burns the skin']],
- ['power','Electricity',['!No damaged cables, bare wires or taped joints','!Cables kept off the ground and away from water','!Tools are protected by an RCD (ELCB), and its test button works','!People, steel bars and machines stay clear of overhead power lines','Boards are closed, dry and out of reach of the public','Machines and generator are earthed','Only an electrician makes connections']],
- ['machine','Machines, lifting and vehicles',['Only trained people operate machines','!Guards are fitted on the mixer, saw and grinder','!Hooks, ropes and slings are sound, and the load is within the limit','!Nobody stands or walks under a hanging load','A helper guides vehicles when they reverse','People and vehicles have separate paths','Machines are switched off and unplugged before cleaning or repair']],
- ['fire','Fire, gas and chemicals',['Fire extinguishers are full and easy to reach','!Welding and cutting are away from anything that can burn, and someone watches','!Gas cylinders stand upright, tied, and away from heat','Fuel, paint and thinner are closed and stored away from flames','!No generator, stove or charcoal fire in a closed room']],
- ['help','Emergency and welfare',['First-aid box is full, and someone on site knows first aid','Emergency numbers are on display: 112, 110 and 113','Way out and meeting point are clear, and an ambulance can get in','Clean drinking water and clean toilets for workers','Accidents and near misses are written down and reported']],
- ['order','Site order and the public',['Site is fenced, with warning signs at the entrance','Paths and stairs are clear, dry and well lit','Stacks are stable, and bricks are not higher than 2 m','Public and neighbours are protected from falling objects','Waste is removed daily and never thrown from a height']],
- ['quality','Work quality',['Cement stored dry, off the floor, oldest used first','Bricks soaked before laying','Sand and aggregate clean, no clay or rubbish','Shuttering level and tight','Rod size, spacing and laps match the drawing','Concrete cover blocks in place','Mix ratio and water measured, not guessed','Concrete compacted, and test cubes taken for important pours','Curing with water for at least 7 days','Daily site diary updated']]];
+ ["people","People and safety gear",[
+  ["Did you talk about safety with the workers today?", "No safety talk was held today.", "A 5-minute talk before work: what is dangerous today and how to stay safe."],
+  ["Do new workers know the dangers, the way out and where the first-aid box is?", "New workers have not been shown the dangers, the way out and the first-aid box."],
+  ["Is everyone wearing a helmet and safety boots, visitors too?", "Some people have no helmet or safety boots."],
+  ["Do workers use gloves, goggles, masks and ear protection where needed?", "Workers do not have or do not use gloves, goggles, masks or ear protection.", "Goggles for cutting and grinding, a mask for dust, ear protection for loud machines."],
+  ["Do people near vehicles and machines wear bright vests?", "People near vehicles and machines have no bright vests."],
+  ["!Is everyone fit to work: not drunk, not sick, not very tired?", "Someone is working while drunk, sick or very tired."],
+  ["!Are children and outsiders kept out of the work area?", "Children or outsiders are in the work area."]]],
+ ["height","Working at height",[
+  ["!If someone could fall 2 m or more, is there a railing or a safety harness?", "People could fall 2 m or more without a railing or harness.", "2 m is about as high as a door. A harness is a safety belt for the whole body."],
+  ["!Is every harness tied to something strong?", "A harness is not tied to a strong point.", "For example a column or a fixed steel beam, not a loose pipe or bamboo."],
+  ["!Are floor holes, lift openings and open stairs covered or railed?", "Floor holes, lift openings or stairs are open."],
+  ["!Do slab and roof edges have railings?", "Slab or roof edges have no railing."],
+  ["Are tools and materials kept away from edges?", "Loose tools or materials are near an edge and could fall."],
+  ["Is the ground below closed, so nobody walks under the work?", "People can walk under the work."],
+  ["!Does work at height stop in strong wind, heavy rain or lightning?", "People work at height in bad weather."]]],
+ ["scaffold","Scaffolding and ladders",[
+  ["!Does the scaffold stand on hard, level ground with plates or boards under its legs?", "The scaffold does not stand on a firm base."],
+  ["!Is the scaffold tied to the building and braced?", "The scaffold is not tied to the building or not braced.", "Braces are the slanting pipes that stop it from leaning."],
+  ["!Are the platforms full of boards that cannot slip?", "Platforms have gaps or loose boards."],
+  ["!Do platforms have railings and toe boards?", "Platforms have no railing or toe board.", "A toe board is a low board at the edge. It stops tools from falling."],
+  ["Do workers go up by ladder or stairs, not by climbing the frame?", "Workers climb the scaffold frame."],
+  ["Is the platform free from too many bricks and materials?", "Too much material is on the scaffold."],
+  ["Was the scaffold checked today?", "The scaffold was not checked today.", "Check it again after a storm or any change."],
+  ["Are ladders tied, at a safe slope, and 1 m higher than the floor they reach?", "A ladder is loose, at a wrong slope or too short.", "Safe slope: for every 4 m up, the foot is 1 m out from the wall."],
+  ["Are all ladders in good condition?", "A ladder is broken or badly repaired."]]],
+ ["dig","Excavation (digging)",[
+  ["!If the pit is deeper than 1.2 m or the soil is loose, are the sides supported or sloped?", "The pit sides could fall in. They are not supported or sloped.", "1.2 m is about chest height. Support means timber or steel that holds the soil."],
+  ["!Did you find out where cables and pipes are before digging?", "Nobody checked for cables and pipes under the ground."],
+  ["!Was the pit checked before anyone went in?", "The pit was not checked before people went in.", "Check it again after rain or an earthquake."],
+  ["Is the dug soil at least 0.6 m (2 ft) away from the edge?", "Dug soil is too close to the edge."],
+  ["Are vehicles and heavy materials kept away from the edge?", "Vehicles or heavy materials are too close to the edge."],
+  ["Is there a fence and a sign around the pit, and a light at night?", "The pit has no fence, sign or light."],
+  ["Is there a ladder in the pit, close to the workers?", "There is no ladder to get out of the pit."],
+  ["Are the walls and buildings beside the pit still safe?", "A wall or building beside the pit could lose its support."]]],
+ ["form","Formwork, steel and concreting",[
+  ["!Are the props straight, braced and on a firm base?", "Props are leaning, not braced or on a weak base.", "Props are the posts that hold up the shuttering."],
+  ["!Is everyone kept out from under the slab while concrete is poured?", "People go under the slab while concrete is poured."],
+  ["!Does the engineer say when props can be removed?", "Props are removed without asking the engineer."],
+  ["Are sharp steel bar ends covered or bent?", "Sharp steel bar ends are open. Someone could fall on them."],
+  ["Are nails removed from old timber?", "Old timber still has nails."],
+  ["Do workers wear boots and gloves with wet concrete?", "Workers touch wet concrete without boots or gloves.", "Wet cement burns the skin."]]],
+ ["power","Electricity",[
+  ["!Are all cables in good condition, with no bare wires or taped joints?", "There are damaged cables, bare wires or taped joints."],
+  ["!Are cables off the ground and away from water?", "Cables lie on the ground or in water."],
+  ["!Is there a safety switch (RCD or ELCB), and does its test button work?", "There is no working safety switch (RCD or ELCB).", "It cuts the power very fast if someone gets a shock."],
+  ["!Do people, steel bars and machines stay far from overhead power lines?", "Work is too close to overhead power lines."],
+  ["Are electric boards closed, dry and away from the public?", "An electric board is open, wet or easy to touch."],
+  ["Are machines and the generator earthed?", "A machine or the generator is not earthed.", "Earthing is a wire to the ground that makes a fault less dangerous."],
+  ["Does only an electrician connect wires?", "People who are not electricians connect wires."]]],
+ ["machine","Machines, lifting and vehicles",[
+  ["Are machines used only by trained people?", "Untrained people use machines."],
+  ["!Do the mixer, saw and grinder have their safety covers?", "A machine has no safety cover."],
+  ["!Are hooks, ropes and belts for lifting in good condition and strong enough?", "Lifting hooks, ropes or belts are damaged or too weak for the load."],
+  ["!Is everyone kept away from under a hanging load?", "People stand or walk under a hanging load."],
+  ["Does someone guide vehicles when they go backwards?", "Vehicles go backwards without a guide."],
+  ["Do people and vehicles use separate ways?", "People and vehicles use the same way."],
+  ["Are machines switched off and unplugged before cleaning or repair?", "Machines are cleaned or repaired with the power on."]]],
+ ["fire","Fire, gas and chemicals",[
+  ["Are fire extinguishers full and easy to reach?", "There is no full fire extinguisher close by."],
+  ["!Is welding and cutting done away from things that burn, with someone watching?", "Welding or cutting is near things that burn, or nobody watches."],
+  ["!Do gas cylinders stand upright, tied and away from heat?", "Gas cylinders are lying down, loose or near heat."],
+  ["Are fuel, paint and thinner closed and away from fire?", "Fuel, paint or thinner is open or near fire."],
+  ["!Are generators, stoves and charcoal fires kept out of closed rooms?", "A generator, stove or charcoal fire is in a closed room.", "The smoke has a gas you cannot smell. It can kill people while they sleep."]]],
+ ["help","Emergency and welfare",[
+  ["Is the first-aid box full, and does someone know first aid?", "The first-aid box is not full, or nobody knows first aid."],
+  ["Can everyone see the emergency numbers 112, 110 and 113?", "The emergency numbers are not on display.", "112 ambulance, 110 fire, 113 police."],
+  ["Is the way out clear, and can an ambulance come in?", "The way out or the way for an ambulance is blocked."],
+  ["Is there clean drinking water and a clean toilet?", "There is no clean drinking water or clean toilet."],
+  ["Are accidents and near accidents written down and reported?", "Accidents are not written down or reported.", "A near accident is when nobody was hurt, but someone could have been."]]],
+ ["order","Site order and the public",[
+  ["Is the site fenced, with warning signs at the gate?", "The site has no fence or warning signs."],
+  ["Are paths and stairs clear, dry and bright?", "Paths or stairs are blocked, slippery or dark."],
+  ["Are stacks safe, with bricks not higher than 2 m?", "Stacks could fall, or bricks are higher than 2 m."],
+  ["Are neighbours and people on the road safe from falling things?", "Things could fall on neighbours or people on the road."],
+  ["Is waste cleared every day and never thrown down from above?", "Waste is not cleared, or it is thrown down from above."]]],
+ ["quality","Work quality",[
+  ["Is cement kept dry and off the floor, and is old cement used first?", "Cement is wet, on the floor or used in the wrong order."],
+  ["Are bricks soaked in water before use?", "Bricks are used dry."],
+  ["Are sand and aggregate clean?", "Sand or aggregate has clay or rubbish in it."],
+  ["Is the shuttering level and tight?", "The shuttering is not level or has gaps.", "Shuttering is the mould that holds wet concrete."],
+  ["Do steel bar size, spacing and overlaps match the drawing?", "The steel does not match the drawing."],
+  ["Are cover blocks in place?", "Cover blocks are missing.", "Small blocks that keep the steel away from the shuttering."],
+  ["Are the mix and water measured?", "The mix or water is guessed, not measured."],
+  ["Is the concrete vibrated well, and are test cubes taken for big pours?", "The concrete is not vibrated well, or no test cubes were taken."],
+  ["Is the concrete kept wet for at least 7 days?", "The concrete is not kept wet for 7 days.", "This is called curing. It makes the concrete strong."],
+  ["Is the site diary written today?", "The site diary is not written today."]]]];
 const ck=Object.assign({s:{},n:{},site:'',by:'',custom:null},store.get('stk-safety',{}));
 /* keep the points people added in the older checklist */
 if(!Array.isArray(ck.custom))ck.custom=(store.get('stk-check',{}).custom||[]).map(c=>({id:c.id,t:c.t}));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map((t,i)=>({id:k+'.'+i,t:t.replace(/^!/,''),stop:t[0]==='!'}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,own:true}))]]:[])];
+const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map(([q,bad,hint],i)=>({id:k+'.'+i,t:q.replace(/^!/,''),bad,hint,stop:q[0]==='!'}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,bad:'Not right: '+c.t,own:true}))]]:[])];
 const keep=()=>store.set('stk-safety',ck);
-const MARK=[['ok','OK'],['fix','Fix'],['na','Not needed']];
+const MARK=[['ok','Yes'],['fix','No'],['na','Not here']];
 let armed=false,open0={people:1};
 function check(){
  $('kSite').value=ck.site;$('kBy').value=ck.by;
- $('kList').innerHTML=allItems().map(([k,g,l])=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Stop work</em>':''}</p><div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.map(([v,x])=>`<button type="button" data-m="${v}">${x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><input data-k="note" placeholder="What must be done, and by whom?" aria-label="Action for: ${esc(it.t)}" value="${esc(ck.n[it.id]||'')}" hidden></div>`).join('')}</details>`).join('');
+ $('kList').innerHTML=allItems().map(([k,g,l],gi,ga)=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Danger</em>':''}</p>${it.hint?`<p class="kh">${it.hint}</p>`:''}<div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.map(([v,x])=>`<button type="button" data-m="${v}">${x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><input data-k="note" placeholder="What to do, and who will do it?" aria-label="What to do about: ${esc(it.t)}" value="${esc(ck.n[it.id]||'')}" hidden></div>`).join('')}<button type="button" class="knext" data-next="${k}">${gi===ga.length-1?'Finish':'Next section'}</button></details>`).join('');
  marks();
 }
 function marks(){
@@ -703,21 +780,67 @@ function marks(){
   const ab=el.querySelector('.kall');if(ab)ab.textContent=l.every(it=>ck.s[it.id]==='na')?'Undo':'Not on site today'});
  const done=c.ok+c.fix+c.na;
  $('kBig').innerHTML=`<span class="n">${done}</span><small>of ${total}</small>`;$('kMeter').style.width=(total?done/total*100:0)+'%';
- $('kRows').innerHTML=[['OK',c.ok],['To fix',c.fix],['Not needed',c.na],['Not checked yet',total-done]].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
- const st=bad.filter(b=>b.stop),ot=bad.filter(b=>!b.stop),ul=l=>`<ul>${l.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul>`;
- $('kFix').innerHTML=(st.length?`<div class="kstop" role="alert"><b>Stop this work until it is fixed</b>${ul(st)}</div>`:'')+(ot.length?`<div class="kfixl"><b>To fix</b>${ul(ot)}</div>`:'');
+ $('kRows').innerHTML=[['Yes, safe',c.ok],['No, must be fixed',c.fix],['Not here',c.na],['Not checked yet',total-done]].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
+ const st=bad.filter(b=>b.stop),ot=bad.filter(b=>!b.stop),ul=l=>`<ul>${l.map(b=>`<li>${esc(b.bad)}</li>`).join('')}</ul>`;
+ $('kFix').innerHTML=(st.length?`<div class="kstop" role="alert"><b>Stop this work until it is fixed</b>${ul(st)}</div>`:'')+(ot.length?`<div class="kfixl"><b>Must be fixed</b>${ul(ot)}</div>`:'');
  fit();
 }
-function report(){
- const G=allItems(),all=G.flatMap(([k,g,l])=>l.map(it=>({...it,g}))),of=m=>all.filter(i=>(ck.s[i.id]||'')===m),fx=of('fix'),line=(i,n)=>`${n+1}. ${i.t}`+(ck.n[i.id]?`\n   Action: ${ck.n[i.id]}`:'');
- const st=fx.filter(i=>i.stop),ot=fx.filter(i=>!i.stop),left=of('');
- return ['SITE SAFETY INSPECTION',ck.site&&'Site: '+ck.site,'Date: '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}),ck.by&&'Checked by: '+ck.by,
-  `OK: ${of('ok').length} | To fix: ${fx.length} | Not needed: ${of('na').length} | Not checked: ${left.length}`,
-  st.length&&'\nSTOP WORK UNTIL FIXED\n'+st.map(line).join('\n'),ot.length&&'\nTO FIX\n'+ot.map(line).join('\n'),
-  !fx.length&&of('ok').length&&'\nNothing to fix in the points checked.',
-  left.length&&'\nNOT CHECKED\n'+G.map(([k,g,l])=>[g,l.filter(i=>!ck.s[i.id]).length]).filter(x=>x[1]).map(x=>`- ${x[0]} (${x[1]})`).join('\n')].filter(Boolean).join('\n');
+/* the report: pages are drawn on a canvas, so every language works, and then put into a PDF file */
+function reportPDF(){
+ const W=595,H=842,M=40,X=W-M,Z=2.5,cv=document.createElement('canvas');cv.width=Math.round(W*Z);cv.height=Math.round(H*Z);
+ const g=cv.getContext('2d'),pages=[],RED='#9e3b26',GREEN='#1f6b3a',INK='#1d1815',MUTE='#6a5f58',SOFT='#f3f0ed',LINE='#ddd5cf';let y=0;
+ const F=(z,w=400)=>g.font=`${w} ${z}px Archivo, system-ui, sans-serif`;
+ const T=(t,x,yy,z,w,c,al='left')=>{F(z,w);g.fillStyle=c;g.textAlign=al;g.fillText(t,x,yy);g.textAlign='left'};
+ const wrap=(t,max,z,w)=>{F(z,w);const out=[];let l='';
+  String(t).split(/\s+/).forEach(a=>{while(g.measureText(a).width>max){let n=a.length;while(n>1&&g.measureText(a.slice(0,n)).width>max)n--;if(l){out.push(l);l=''}out.push(a.slice(0,n));a=a.slice(n)}
+   const q=l?l+' '+a:a;if(g.measureText(q).width>max){out.push(l);l=a}else l=q});if(l)out.push(l);return out};
+ const box=(x,yy,w,h,c,r=6)=>{g.fillStyle=c;g.beginPath();if(g.roundRect)g.roundRect(x,yy,w,h,r);else g.rect(x,yy,w,h);g.fill()};
+ const rule=yy=>{g.fillStyle=LINE;g.fillRect(M,yy,X-M,.7)};
+ const start=()=>{g.setTransform(Z,0,0,Z,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);y=M+6};
+ const finish=()=>pages.push(g.getImageData(0,0,cv.width,cv.height));
+ const need=h=>{if(y+h>H-52){finish();start()}};
+ const head=t=>{need(56);y+=14;T(t,M,y+10,14,800,INK);y+=20};
+ const now=new Date(),day=now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),time=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ const GR=allItems(),all=GR.flatMap(([k,t,l])=>l.map(it=>({...it,g:t,m:ck.s[it.id]||''}))),of=m=>all.filter(i=>i.m===m);
+ const bad=of('fix'),stop=bad.filter(i=>i.stop),rest=bad.filter(i=>!i.stop),ok=of('ok').length,na=of('na').length,left=of('').length;
+ start();
+ g.fillStyle=RED;g.fillRect(0,0,W,84);T('Site Safety Report',M,40,24,800,'#fff');T(day+', '+time,M,62,11.5,400,'#fff');y=104;
+ [['Site',ck.site||'Not written'],['Checked by',ck.by||'Not written']].forEach(([a,b])=>{const l=wrap(b,X-M-90,12,700);T(a,M,y+4,12,400,MUTE);l.forEach((t,n)=>T(t,M+90,y+4+n*16,12,700,INK));y+=l.length*16+4});
+ y+=6;
+ const msg=stop.length?['STOP WORK',`${stop.length===1?'1 danger':stop.length+' dangers'} must be fixed before work goes on.`,RED]:bad.length?['FIX SOON',`${bad.length===1?'1 point':bad.length+' points'} must be fixed.`,'#a35a00']:left?['NO PROBLEM FOUND SO FAR','Some points were not checked yet.',GREEN]:['NO PROBLEM FOUND','Every point was checked or is not on this site.',GREEN];
+ box(M,y,X-M,54,msg[2],8);T(msg[0],M+16,y+23,17,800,'#fff');T(msg[1],M+16,y+41,12,400,'#fff');y+=66;
+ const bw=(X-M-24)/4;[[ok,'Yes, safe',GREEN],[bad.length,'Must be fixed',RED],[na,'Not here',MUTE],[left,'Not checked',MUTE]].forEach(([n,t,c],i)=>{const x=M+i*(bw+8);box(x,y,bw,48,SOFT);T(String(n),x+bw/2,y+24,19,800,c,'center');T(t,x+bw/2,y+39,10.5,400,INK,'center')});y+=60;
+ if(left){T(`This inspection is not finished: ${left} of ${all.length} points were not checked.`,M,y+6,11,700,RED);y+=14}
+ const list=(title,l,c)=>{if(!l.length)return;head(title);l.forEach((it,n)=>{
+  const a=wrap(it.bad,X-M-40,12.5,700),b=wrap(ck.n[it.id]?'What to do: '+ck.n[it.id]:'What to do: ______________________________________________',X-M-40,11.5,400),h=a.length*16+b.length*15+30;
+  need(h+6);box(M,y,X-M,h,SOFT);g.fillStyle=c;g.fillRect(M,y,4,h);T(String(n+1),M+20,y+20,13,800,c,'center');
+  let q=y+20;a.forEach(t=>{T(t,M+34,q,12.5,700,INK);q+=16});b.forEach(t=>{T(t,M+34,q,11.5,400,INK);q+=15});T(it.g,M+34,q,9.5,400,MUTE);y+=h+6})};
+ list('Dangers: stop this work now',stop,RED);list('Other points to fix',rest,'#a35a00');
+ need(64);y+=30;[['Signature, checked by',M],['Signature, person who will fix it',W/2+10]].forEach(([t,x])=>{g.fillStyle=INK;g.fillRect(x,y,W/2-M-10,.8);T(t,x,y+13,10,400,MUTE)});y+=22;
+ head('All points checked');
+ GR.forEach(([k,t,l])=>{const m=l.map(it=>ck.s[it.id]||''),same=v=>m.every(a=>a===v);
+  need(44);y+=6;T(t,M,y+10,11.5,800,INK);
+  if(same('')||same('na')){T(same('')?'Not checked':'Not on site today',X,y+10,10.5,400,MUTE,'right');y+=18;rule(y);return}
+  y+=18;rule(y);l.forEach((it,n)=>{const a=wrap(it.t,X-M-86,10.5,400);need(a.length*13+7);a.forEach((q,i)=>T(q,M,y+12+i*13,10.5,400,INK));
+   const v={ok:['Yes',GREEN],fix:['NO',RED],na:['Not here',MUTE],'':['Not checked',MUTE]}[m[n]];T(v[0],X,y+12,10.5,m[n]==='na'||!m[n]?400:800,v[1],'right');y+=a.length*13+6;rule(y)})});
+ finish();
+ /* page numbers, then each page as a picture inside the PDF */
+ const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=a=>{const u=typeof a==='string'?enc.encode(a):a;parts.push(u);len+=u.length},obj=(n,f)=>{off[n]=len;put(n+' 0 obj\n');f();put('\nendobj\n')};
+ put('%PDF-1.4\n');obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((p,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ pages.forEach((p,i)=>{g.setTransform(1,0,0,1,0,0);g.putImageData(p,0,0);g.setTransform(Z,0,0,Z,0,0);T('Made with Druk Quantity Calculator',M,H-24,9,400,MUTE);T(`Page ${i+1} of ${pages.length}`,X,H-24,9,400,MUTE,'right');
+  const jpg=Uint8Array.from(atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),c=>c.charCodeAt(0)),n=3+i*3,c=`q ${W} 0 0 ${H} 0 0 cm /P Do Q`;
+  obj(n,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</P ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`));
+  obj(n+1,()=>put(`<</Length ${c.length}>>stream\n${c}\nendstream`));
+  obj(n+2,()=>{put(`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);put(jpg);put('\nendstream')})});
+ const x=len;put(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ cv.width=cv.height=0;
+ const d=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(v=>String(v).padStart(2,'0')).join('-'),nm=ck.site.replace(/[\\/:*?"<>|#%&']+/g,' ').trim().replace(/\s+/g,'-').slice(0,40);
+ return new File(parts,`Safety-report-${nm?nm+'-':''}${d}.pdf`,{type:'application/pdf'});
 }
+/* no empty reports */
+const ready=()=>{if(allItems().some(g=>g[2].some(i=>['ok','fix'].includes(ck.s[i.id]))))return true;$('kMsg').textContent='Answer at least one question with Yes or No first. Then you can make the report.';return false};
 $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.next){const d=b.closest('details'),n=d.nextElementSibling;d.open=false;if(n){n.open=true;n.scrollIntoView({block:'start'});n.querySelector('summary').focus({preventScroll:true})}else document.querySelector('#p-checklist .result').scrollIntoView({block:'start'});return}
  if(b.dataset.all){const l=allItems().find(g=>g[0]===b.dataset.all)[2],un=l.every(i=>ck.s[i.id]==='na');l.forEach(i=>{if(un)delete ck.s[i.id];else if(!ck.s[i.id]||ck.s[i.id]==='ok')ck.s[i.id]='na'});keep();marks();return}
  const id=b.closest('.kp').dataset.id;
  if('del' in b.dataset){ck.custom=ck.custom.filter(c=>c.id!==id);delete ck.s[id];delete ck.n[id];keep();check();return}
@@ -726,13 +849,12 @@ $('kList').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g){if(e.t
 $('kList').addEventListener('input',e=>{const p=e.target.closest('.kp');if(!p)return;ck.n[p.dataset.id]=e.target.value;keep()});
 $('kSite').addEventListener('input',e=>{ck.site=e.target.value;keep()});$('kBy').addEventListener('input',e=>{ck.by=e.target.value;keep()});
 $('kAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('kText').value.trim();if(!t)return;ck.custom.push({id:'c'+Date.now(),t});$('kText').value='';open0.own=1;keep();check()});
-$('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Tap again to clear all marks';setTimeout(()=>{armed=false;$('kReset').textContent='Start new inspection'},4000);return}
- armed=false;ck.s={};ck.n={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All marks cleared. Your own points are kept.';check()});
-if(navigator.share){$('kShare').hidden=false;$('kShare').addEventListener('click',()=>navigator.share({title:'Site safety inspection',text:report()}).catch(()=>{}))}else $('kCopy').className='primary';
-$('kCopy').addEventListener('click',async()=>{
- try{await navigator.clipboard.writeText(report());$('kMsg').textContent='Report copied. Paste it into WhatsApp, email or a document.'}
- catch(e){$('kMsg').textContent='The browser blocked copying.'}
-});
+$('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Tap again to clear all answers';setTimeout(()=>{armed=false;$('kReset').textContent='Start new inspection'},4000);return}
+ armed=false;ck.s={};ck.n={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All answers cleared. Your own points are kept.';check()});
+const canSend=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['a'],'a.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
+$('kShare').hidden=!canSend;if(!canSend)$('kSave').className='primary';
+$('kShare').addEventListener('click',()=>{if(!ready())return;navigator.share({files:[reportPDF()]}).then(()=>$('kMsg').textContent='Report sent.').catch(e=>{if(e.name!=='AbortError')$('kMsg').textContent='Sharing did not work. Press Save PDF, then send the file.'})});
+$('kSave').addEventListener('click',()=>{if(!ready())return;const f=reportPDF(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('kMsg').textContent='PDF saved: '+f.name});
 
 /* shrink big figures so the full value always fits */
 const fit=()=>document.querySelectorAll('.pane:not([hidden]) .big').forEach(el=>{el.style.fontSize='';el.classList.remove('wrap');let s=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth+1&&s>20){s-=2;el.style.fontSize=s+'px'}if(el.scrollWidth>el.clientWidth+1)el.classList.add('wrap')});
