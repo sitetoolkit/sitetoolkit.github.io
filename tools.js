@@ -1,4 +1,4 @@
-/* Site Toolkit: calculators for the separate pages. Same formulas as the main page. */
+/* Druk Quantity Calculator: calculators for the separate pages. Same formulas as the main page. */
 {
 const $=id=>document.getElementById(id);
 const fmt=(n,d=0)=>isFinite(n)?n.toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
