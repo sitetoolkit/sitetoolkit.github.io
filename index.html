@@ -111,6 +111,14 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:16px}
 .meter span{display:block;height:100%;background:var(--brick);transition:width .3s}
 @media(prefers-reduced-motion:reduce){.meter span,.bar span,.tool{transition:none}}
+.ded{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+.ded h3{font-size:17px;margin:0 0 2px}.ded p{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.dadd{display:flex;flex-wrap:wrap;gap:8px}.dadd button{padding:8px 14px;font-size:15px}
+.drow{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.dtop{display:flex;align-items:center;gap:10px;margin-bottom:6px}.dtop span{flex:1;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dtop button{border:0;background:transparent;color:var(--mute);font-size:14px;padding:8px 4px}
+.dnum{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:10px}.dnum label{font-size:13px;white-space:nowrap}
+.ded .dwarn{color:var(--brick);color:light-dark(#9e3b26,#f0a08c);font-weight:600;margin:12px 0 0}#dTip{margin:12px 0 0}
 .guides{padding:8px 0 56px}
 .guides>.wrap>h2{margin:0 0 6px}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
@@ -228,6 +236,14 @@ footer b{color:var(--ink)}
     <div id="bTcWrap" hidden><label for="bTc">Custom thickness (<span data-u="thk">inch</span>)</label><input id="bTc" type="number" inputmode="decimal" min="0" value="9"></div>
     <div><label for="bMix">Mortar mix (cement : sand)</label><select id="bMix"><option value="4">1 : 4</option><option value="5">1 : 5</option><option value="6" selected>1 : 6</option></select></div>
     <div class="full"><label for="bW">Wastage (%)</label><input id="bW" type="number" inputmode="decimal" min="0" value="5"></div>
+    <div class="full ded" role="group" aria-labelledby="dHead">
+     <h3 id="dHead">Deductions</h3>
+     <p>Tap what is in this wall, then change the number and size.</p>
+     <div class="dadd" id="dAdd"></div>
+     <div id="dList"></div>
+     <p class="dwarn" id="dWarn" role="alert" hidden>The deductions are bigger than the wall. Check the sizes.</p>
+     <p id="dTip" hidden>Where a beam sits on a column, enter the column height only up to the beam, so the corner is not taken off twice.</p>
+    </div>
    </div>
    <div id="cGroups"></div>
    <div class="fields" data-for="cshared" style="margin-top:16px">
@@ -468,7 +484,7 @@ const EL={
  $('cGroups').innerHTML=Object.entries(EL).map(([k,e])=>`<div class="fields" data-for="${k}">${e.f.map(([c,l,t,v])=>`<div><label for="c${k}${c}">${l}${t==='n'?'':` (<span data-u="${t}">${t==='len'?(m?'m':'ft'):(m?'mm':'inch')}</span>)`}</label><input id="c${k}${c}" type="number" inputmode="${t==='n'?'numeric':'decimal'}" min="0" value="${dv(t,v)}"></div>`).join('')}<div><label for="c${k}S">Steel (% of volume)</label><input id="c${k}S" type="number" inputmode="decimal" min="0" step="0.1" value="${e.steel}"></div></div>`).join('')}
 document.querySelectorAll('main input[id]:not(#kText), main select[id]:not(#kGroup):not(#uF):not(#uT):not(#eC)').forEach(el=>{if(saved[el.id]!=null)el.value=saved[el.id]});
 if(!$('bT').value)$('bT').value='0.2';
-const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;store.set('stk-inputs',o)};
+const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText):not([data-k]), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;o.ded=ded;store.set('stk-inputs',o)};
 
 /* tabs */
 const tabs=['materials','emi','convert','checklist'];
@@ -477,6 +493,12 @@ const show=()=>{const hsh=location.hash.slice(1);if(tabs.includes(hsh))curTab=hs
  tabs.forEach(x=>{$('p-'+x).hidden=x!==t});
  document.querySelectorAll('.tools a').forEach(a=>{if(a.getAttribute('href')==='#'+t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})};
 addEventListener('hashchange',show);show();
+
+/* deductions from the brick wall: [name, first size label, second size label, default sizes in ft] */
+const DT={door:['Door','Width','Height',3,7],window:['Window','Width','Height',4,4],column:['Column','Width','Height',1,'H'],beam:['Beam','Length','Depth','L',1],lintel:['Lintel','Length','Depth',5,0.5],other:['Other','Width','Height',2,2]};
+let ded=(Array.isArray(saved.ded)?saved.ded:[]).filter(d=>d&&DT[d.t]).map(d=>({t:d.t,n:d.n,a:d.a,b:d.b}));
+const pos=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:0};
+const dArea=d=>pos(d.n)*pos(d.a)*pos(d.b);
 
 /* materials */
 const FT=0.3048,BAG=0.0347,CFT=35.315,SQFT=0.09290304;
@@ -495,10 +517,12 @@ function mat(){
  if(kind==='brick'){
   const cu=$('bT').value==='custom';$('bTcWrap').hidden=!cu;
   const w=1+num('bW')/100,t=cu?num('bTc')*(isM()?0.001:0.0254):+$('bT').value,s=+$('bMix').value;
-  const A=L('bL')*L('bH'),V=A*t;
+  const G=L('bL')*L('bH'),D=ded.reduce((x,d)=>x+dArea(d),0)*(isM()?1:SQFT),A=Math.max(G-D,0),V=A*t;
   const bricks=V*500,wet=Math.max(V-bricks*0.001539,0),dry=wet*1.33,cem=dry/(1+s);
   label='Bricks needed';big='<span class="n">'+fmt(Math.ceil(bricks*w))+'</span><small>pcs</small>';
-  rows=[['Cement',cemTxt(cem/BAG*w)],['Sand',volTxt(cem*s*w)],['Wall area',two(A/SQFT,'sq ft',A,'m²',0,2)],['Wall volume',volTxt(V)]];
+  rows=[['Cement',cemTxt(cem/BAG*w)],['Sand',volTxt(cem*s*w)],['Wall area',two(G/SQFT,'sq ft',G,'m²',0,2)],...(D?[['Deductions','− '+two(D/SQFT,'sq ft',D,'m²',1,2)],['Net wall area',two(A/SQFT,'sq ft',A,'m²',1,2)]]:[]),[D?'Net volume':'Wall volume',volTxt(V)]];
+  $('dWarn').hidden=!(D>G);$('dTip').hidden=!(ded.some(d=>d.t==='column')&&ded.some(d=>d.t==='beam'));
+  document.querySelectorAll('#dList [data-sum]').forEach((el,i)=>el.textContent=fmt(dArea(ded[i]),isM()?2:1)+' '+LBL.area[isM()?1:0]);
  }else if(EL[kind]){
   const e=EL[kind],u=t=>t==='len'?(isM()?1:FT):t==='thk'?(isM()?0.001:0.0254):1,g={};
   e.f.forEach(([c,,t])=>g[c]=num('c'+kind+c)*u(t));
@@ -518,10 +542,25 @@ function mat(){
 document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;mat();remember();fit()}));
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{kind=a.dataset.go;mat();remember()}));
 document.querySelectorAll('.guide .go').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>{document.querySelector('.tools').scrollIntoView({behavior:'smooth'});fit()},0)));
+function drawDed(){
+ const u=LBL.len[isM()?1:0];
+ $('dList').innerHTML=ded.map((d,i)=>{const t=DT[d.t],f=(k,l,m)=>`<div><label for="d${k}_${i}">${l}</label><input id="d${k}_${i}" data-row="${i}" data-k="${k}" type="number" inputmode="${m}" min="0" value="${d[k]===''||d[k]==null?'':pos(d[k])}"></div>`;
+  return `<div class="drow"><div class="dtop"><b>${t[0]}</b><span data-sum></span><button type="button" data-rm="${i}" aria-label="Remove ${t[0].toLowerCase()}">Remove</button></div><div class="dnum">${f('n','Nos','numeric')}${f('a',`${t[1]} (${u})`,'decimal')}${f('b',`${t[2]} (${u})`,'decimal')}</div></div>`}).join('');
+}
+if($('dAdd')){
+ $('dAdd').innerHTML=Object.entries(DT).map(([k,t])=>`<button type="button" data-add="${k}">+ ${t[0]}</button>`).join('');
+ const redo=()=>{drawDed();mat();remember();fit()};
+ $('dAdd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const t=DT[b.dataset.add];
+  const size=v=>v==='H'?num('bH'):v==='L'?num('bL'):isM()?+(v*FT).toFixed(2):v;
+  ded.push({t:b.dataset.add,n:1,a:size(t[3]),b:size(t[4])});redo()});
+ $('dList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;ded.splice(+b.dataset.rm,1);redo();$('dAdd').firstElementChild.focus({preventScroll:true})});
+ $('dList').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;ded[i.dataset.row][i.dataset.k]=i.value;mat();remember();fit()});
+ drawDed();
+}
 let prevU=$('mU').value;
 $('mU').addEventListener('input',()=>{const toM=isM();if(toM===(prevU==='m'))return;prevU=$('mU').value;
  const conv=(ids,f)=>ids.forEach(id=>{const v=parseFloat($(id).value);if(isFinite(v))$(id).value=+(toM?v*f:v/f).toFixed(toM?4:2)});
- conv(['bL','bH'],FT);conv(['bTc'],25.4);conv(['pA'],SQFT);
+ conv(['bL','bH'],FT);ded.forEach(d=>['a','b'].forEach(k=>{const v=parseFloat(d[k]);if(isFinite(v))d[k]=+(toM?v*FT:v/FT).toFixed(toM?4:2)}));if($('dAdd'))drawDed();conv(['bTc'],25.4);conv(['pA'],SQFT);
  Object.entries(EL).forEach(([k,e])=>e.f.forEach(([c,,t])=>{if(t==='len')conv(['c'+k+c],FT);if(t==='thk')conv(['c'+k+c],25.4)}));mat();remember();fit()});
 
 /* EMI */
@@ -615,7 +654,7 @@ const fitRO=new ResizeObserver(fit);fitRO.observe(document.querySelector('main')
 addEventListener('hashchange',fit);
 
 /* wire inputs */
-document.querySelectorAll('main input:not(#kText):not([type=checkbox]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
+document.querySelectorAll('main input:not(#kText):not([type=checkbox]):not([data-k]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
 mat();emi();conv();check();fit();
 }
 </script>

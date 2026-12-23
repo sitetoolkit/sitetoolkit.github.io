@@ -20,7 +20,13 @@ if($('cGroups')){const m=saved.mU==='m',dv=(t,v)=>!m||t==='n'?v:+(t==='len'?v*0.
  $('cGroups').innerHTML=Object.entries(EL).map(([k,e])=>`<div class="fields" data-for="${k}">${e.f.map(([c,l,t,v])=>`<div><label for="c${k}${c}">${l}${t==='n'?'':` (<span data-u="${t}">${t==='len'?(m?'m':'ft'):(m?'mm':'inch')}</span>)`}</label><input id="c${k}${c}" type="number" inputmode="${t==='n'?'numeric':'decimal'}" min="0" value="${dv(t,v)}"></div>`).join('')}<div><label for="c${k}S">Steel (% of volume)</label><input id="c${k}S" type="number" inputmode="decimal" min="0" step="0.1" value="${e.steel}"></div></div>`).join('')}
 document.querySelectorAll('main input[id]:not(#kText), main select[id]:not(#kGroup):not(#uF):not(#uT):not(#eC)').forEach(el=>{if(saved[el.id]!=null)el.value=saved[el.id]});
 if($('bT')&&!$('bT').value)$('bT').value='0.2';
-const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;store.set('stk-'+PAGE,o)};
+const remember=()=>{const o={};document.querySelectorAll('main input[id]:not(#kText):not([data-k]), main select[id]:not(#kGroup)').forEach(el=>o[el.id]=el.value);o.kind=kind;o.cat=cat;o.ded=ded;store.set('stk-'+PAGE,o)};
+
+/* deductions from the brick wall: [name, first size label, second size label, default sizes in ft] */
+const DT={door:['Door','Width','Height',3,7],window:['Window','Width','Height',4,4],column:['Column','Width','Height',1,'H'],beam:['Beam','Length','Depth','L',1],lintel:['Lintel','Length','Depth',5,0.5],other:['Other','Width','Height',2,2]};
+let ded=(Array.isArray(saved.ded)?saved.ded:[]).filter(d=>d&&DT[d.t]).map(d=>({t:d.t,n:d.n,a:d.a,b:d.b}));
+const pos=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:0};
+const dArea=d=>pos(d.n)*pos(d.a)*pos(d.b);
 
 /* materials */
 const FT=0.3048,BAG=0.0347,CFT=35.315,SQFT=0.09290304;
@@ -40,10 +46,12 @@ function mat(){
  if(kind==='brick'){
   const cu=$('bT').value==='custom';$('bTcWrap').hidden=!cu;
   const w=1+num('bW')/100,t=cu?num('bTc')*(isM()?0.001:0.0254):+$('bT').value,s=+$('bMix').value;
-  const A=L('bL')*L('bH'),V=A*t;
+  const G=L('bL')*L('bH'),D=ded.reduce((x,d)=>x+dArea(d),0)*(isM()?1:SQFT),A=Math.max(G-D,0),V=A*t;
   const bricks=V*500,wet=Math.max(V-bricks*0.001539,0),dry=wet*1.33,cem=dry/(1+s);
   label='Bricks needed';big='<span class="n">'+fmt(Math.ceil(bricks*w))+'</span><small>pcs</small>';
-  rows=[['Cement',cemTxt(cem/BAG*w)],['Sand',volTxt(cem*s*w)],['Wall area',two(A/SQFT,'sq ft',A,'m²',0,2)],['Wall volume',volTxt(V)]];
+  rows=[['Cement',cemTxt(cem/BAG*w)],['Sand',volTxt(cem*s*w)],['Wall area',two(G/SQFT,'sq ft',G,'m²',0,2)],...(D?[['Deductions','− '+two(D/SQFT,'sq ft',D,'m²',1,2)],['Net wall area',two(A/SQFT,'sq ft',A,'m²',1,2)]]:[]),[D?'Net volume':'Wall volume',volTxt(V)]];
+  $('dWarn').hidden=!(D>G);$('dTip').hidden=!(ded.some(d=>d.t==='column')&&ded.some(d=>d.t==='beam'));
+  document.querySelectorAll('#dList [data-sum]').forEach((el,i)=>el.textContent=fmt(dArea(ded[i]),isM()?2:1)+' '+LBL.area[isM()?1:0]);
  }else if(EL[kind]){
   const e=EL[kind],u=t=>t==='len'?(isM()?1:FT):t==='thk'?(isM()?0.001:0.0254):1,g={};
   e.f.forEach(([c,,t])=>g[c]=num('c'+kind+c)*u(t));
@@ -61,10 +69,25 @@ function mat(){
  $('mRows').innerHTML=rows.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('');
 }
 document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;mat();remember();fit()}));
+function drawDed(){
+ const u=LBL.len[isM()?1:0];
+ $('dList').innerHTML=ded.map((d,i)=>{const t=DT[d.t],f=(k,l,m)=>`<div><label for="d${k}_${i}">${l}</label><input id="d${k}_${i}" data-row="${i}" data-k="${k}" type="number" inputmode="${m}" min="0" value="${d[k]===''||d[k]==null?'':pos(d[k])}"></div>`;
+  return `<div class="drow"><div class="dtop"><b>${t[0]}</b><span data-sum></span><button type="button" data-rm="${i}" aria-label="Remove ${t[0].toLowerCase()}">Remove</button></div><div class="dnum">${f('n','Nos','numeric')}${f('a',`${t[1]} (${u})`,'decimal')}${f('b',`${t[2]} (${u})`,'decimal')}</div></div>`}).join('');
+}
+if($('dAdd')){
+ $('dAdd').innerHTML=Object.entries(DT).map(([k,t])=>`<button type="button" data-add="${k}">+ ${t[0]}</button>`).join('');
+ const redo=()=>{drawDed();mat();remember();fit()};
+ $('dAdd').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const t=DT[b.dataset.add];
+  const size=v=>v==='H'?num('bH'):v==='L'?num('bL'):isM()?+(v*FT).toFixed(2):v;
+  ded.push({t:b.dataset.add,n:1,a:size(t[3]),b:size(t[4])});redo()});
+ $('dList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;ded.splice(+b.dataset.rm,1);redo();$('dAdd').firstElementChild.focus({preventScroll:true})});
+ $('dList').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;ded[i.dataset.row][i.dataset.k]=i.value;mat();remember();fit()});
+ drawDed();
+}
 let prevU=HAS.mat?$('mU').value:'ft';
 if(HAS.mat)$('mU').addEventListener('input',()=>{const toM=isM();if(toM===(prevU==='m'))return;prevU=$('mU').value;
  const conv=(ids,f)=>ids.forEach(id=>{if(!$(id))return;const v=parseFloat($(id).value);if(isFinite(v))$(id).value=+(toM?v*f:v/f).toFixed(toM?4:2)});
- conv(['bL','bH'],FT);conv(['bTc'],25.4);conv(['pA'],SQFT);
+ conv(['bL','bH'],FT);ded.forEach(d=>['a','b'].forEach(k=>{const v=parseFloat(d[k]);if(isFinite(v))d[k]=+(toM?v*FT:v/FT).toFixed(toM?4:2)}));if($('dAdd'))drawDed();conv(['bTc'],25.4);conv(['pA'],SQFT);
  Object.entries(EL).forEach(([k,e])=>e.f.forEach(([c,,t])=>{if(t==='len')conv(['c'+k+c],FT);if(t==='thk')conv(['c'+k+c],25.4)}));mat();remember();fit()});
 
 /* EMI */
@@ -164,6 +187,6 @@ const fit=()=>document.querySelectorAll('.pane:not([hidden]) .big').forEach(el=>
 const fitRO=new ResizeObserver(fit);fitRO.observe(document.querySelector('main'));
 
 /* wire inputs */
-document.querySelectorAll('main input:not(#kText):not([type=checkbox]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
+document.querySelectorAll('main input:not(#kText):not([type=checkbox]):not([data-k]), main select:not(#kGroup):not(#mU)').forEach(el=>el.addEventListener('input',()=>{mat();emi();conv();remember();fit()}));
 mat();emi();conv();check();fit();
 }
