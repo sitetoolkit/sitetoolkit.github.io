@@ -124,6 +124,29 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .guide table{font-size:14px}.guide td,.guide th{white-space:normal}
 .go{display:inline-flex;align-items:center;min-height:44px;color:var(--brick);font-weight:700;text-decoration:none}
 .go:hover{text-decoration:underline}
+.gcards:has(details[open]){align-items:start}
+.guide{display:flex;flex-direction:column}
+.gtop{display:flex;gap:16px;align-items:center}
+.gpic{flex:none;width:88px;height:88px}
+.guide .gtop h3{font-size:16px;line-height:1.3;margin:0 0 4px;font-weight:600;font-stretch:100%;color:var(--mute)}
+.guide .gbig{margin:0;font-size:19px;line-height:1.2;font-weight:700}
+.gbig b{font-size:27px;font-weight:800;font-stretch:112%;color:var(--brick);white-space:nowrap}
+.gfacts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 8px;padding:0}
+.guide .gfacts li{margin:0;padding:10px 6px;border-radius:10px;background:var(--bg);text-align:center;font-size:13px;line-height:1.3;color:var(--mute)}
+.gfacts b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.guide .gcap{margin:0 0 12px;font-size:14px;color:var(--mute)}.guide .gtext{margin-top:16px;font-size:16px}
+.gfoot{position:relative;margin:auto 0 -10px;border-top:1px solid var(--line);padding-top:6px}
+.gfoot details{margin:0}.gfoot summary{width:fit-content;max-width:62%}
+.gfoot details[open] summary{margin-bottom:8px}
+.gfoot summary::after{content:"+";margin-left:8px;font-size:20px;line-height:1;color:var(--brick-t)}.gfoot details[open] summary::after{content:"−"}
+.gfoot details[open]{padding-bottom:10px}
+.gfoot .go{position:absolute;top:6px;right:0}
+#own-pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px}
+#own-pages b{flex:1 0 100%;color:var(--ink);font-size:16px}
+#own-pages a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;text-decoration:none}
+#own-pages a:hover{border-color:var(--brick)}
+:root{--brick-t:light-dark(#9e3b26,#e88a70)}
+.gbig b,.guide .go{color:var(--brick-t)}
 footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 footer b{color:var(--ink)}
@@ -147,8 +170,8 @@ footer b{color:var(--ink)}
      <pattern id="bk" width="24" height="14" patternUnits="userSpaceOnUse"><rect width="24" height="14" fill="#cf6a4f"/><path d="M0 .5H24M0 7.5H24M.5 0V7M12.5 7V14" stroke="#6e2516" stroke-width="1.2"/></pattern>
      <linearGradient id="cc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4eee9"/><stop offset="1" stop-color="#d9cfc7"/></linearGradient>
     </defs>
-    <circle cx="440" cy="70" r="40" fill="#fff" opacity=".1"/>
-    <circle cx="440" cy="70" r="24" fill="#fff" opacity=".12"/>
+    <circle cx="466" cy="34" r="27" fill="#f2c200" opacity=".22"/>
+    <circle cx="466" cy="34" r="17" fill="#f2c200"/>
     <rect x="0" y="300" width="520" height="40" fill="#000" opacity=".16"/>
     <g opacity=".45" stroke="#fff" stroke-width="2"><path d="M206 300V140M220 300V140M200 260H226M200 220H226M200 180H226M200 144H226"/></g>
     <rect x="238" y="240" width="112" height="60" fill="url(#bk)"/>
@@ -301,11 +324,14 @@ footer b{color:var(--ink)}
 
 </div></main>
 <section class="guides" id="guides"><div class="wrap">
- <h2>How the calculations work</h2>
- <p class="lead">Short guides to the methods behind each calculator, with worked examples you can check against the tools above.</p>
+ <h2>Quick answers for your site</h2>
+ <p class="lead">The numbers people ask for most. Open a card to see how they are worked out.</p>
  <div class="gcards">
   <article class="guide">
-   <h3>How to estimate bricks, cement and sand for a wall</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><rect x="14" y="66" width="21" height="13" rx="1.5" fill="var(--brick)"/><rect x="37" y="66" width="21" height="13" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="60" y="66" width="21" height="13" rx="1.5" fill="var(--brick)"/><rect x="14" y="51" width="10" height="13" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="26" y="51" width="21" height="13" rx="1.5" fill="var(--brick)"/><rect x="49" y="51" width="21" height="13" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="72" y="51" width="9" height="13" rx="1.5" fill="var(--brick)"/><rect x="14" y="36" width="21" height="13" rx="1.5" fill="var(--brick)" opacity="0.9"/><rect x="37" y="36" width="21" height="13" rx="1.5" fill="var(--brick)"/><g transform="rotate(-12 71 27)"><rect x="60" y="20" width="21" height="13" rx="1.5" fill="var(--hi)"/></g></svg><div><h3>Bricks, cement and sand for a wall</h3><p class="gbig"><b>500</b> bricks in every 1&nbsp;m³ of wall</p></div></div>
+   <ul class="gfacts"><li><b>1,951</b>bricks</li><li><b>4.9</b>bags cement</li><li><b>36.2</b>cft sand</li></ul>
+   <p class="gcap">For a 20 ft × 10 ft wall, 8 in thick, mix 1 : 6, with 5% extra</p>
+   <div class="gfoot"><details><summary>See the steps</summary>
    <p>Standard bricks are 190 × 90 × 90 mm. With a 10 mm mortar joint each brick takes up 200 × 100 × 100 mm (its nominal size), so 1 m³ of wall needs 500 bricks.</p>
    <ol>
     <li>Find the wall volume: length × height × thickness.</li>
@@ -321,10 +347,13 @@ footer b{color:var(--ink)}
     Wet mortar = 3.716 − (1,858 × 0.001539) = 0.857 m³; dry = 1.139 m³<br>
     Cement = 1.139 ÷ 7 = 0.163 m³ = 4.69 bags, plus 5% = <b style="display:inline">4.9 bags</b><br>
     Sand = 0.163 × 6 = 0.976 m³, plus 5% = <b style="display:inline">1.03 m³ (36.2 cft)</b></div>
-   <a class="go" href="#materials" data-go="brick">Open the brick wall calculator →</a>
+   </details><a class="go" href="#materials" data-go="brick" aria-label="Open the brick wall calculator">Calculate →</a></div>
   </article>
   <article class="guide">
-   <h3>How to calculate cement, sand and aggregate for concrete</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><rect x="16" y="70" width="64" height="10" rx="1.5" fill="var(--mute)" opacity="0.45"/><rect x="18" y="52" width="10" height="18" rx="1.5" fill="var(--hi)"/><rect x="33" y="43" width="18" height="27" rx="1.5" fill="var(--brick)" opacity="0.6"/><rect x="56" y="22" width="22" height="48" rx="1.5" fill="var(--brick)"/><circle cx="62" cy="30" r="3" fill="#fff" opacity=".35"/><circle cx="71" cy="38" r="3" fill="#fff" opacity=".35"/><circle cx="63" cy="47" r="3" fill="#fff" opacity=".35"/><circle cx="72" cy="56" r="3" fill="#fff" opacity=".35"/><circle cx="62" cy="63" r="3" fill="#fff" opacity=".35"/></svg><div><h3>Cement, sand and aggregate for concrete</h3><p class="gbig"><b>8 bags</b> of cement in 1&nbsp;m³ of M20</p></div></div>
+   <ul class="gfacts"><li><b>30</b>bags cement</li><li><b>1.56</b>m³ sand</li><li><b>3.12</b>m³ aggregate</li></ul>
+   <p class="gcap">For a 20 ft × 15 ft slab, 5 in thick, M20, with 5% extra</p>
+   <div class="gfoot"><details><summary>Steps and all grades</summary>
    <p>The concrete grade sets the mix ratio of cement : sand : aggregate. The method is the same for slabs, columns, beams, footings and stairs; only the volume changes.</p>
    <ol>
     <li>Find the wet concrete volume, for example slab length × width × thickness.</li>
@@ -348,10 +377,13 @@ footer b{color:var(--ink)}
      <tr><td>M25 (1 : 1 : 2)</td><td>11.10 bags</td><td>0.385 m³</td><td>0.770 m³</td></tr>
     </tbody></table></div>
    <p class="note">Per 1 m³ of finished concrete, before wastage, using nominal mix ratios. M25 and above are normally designed mixes.</p>
-   <a class="go" href="#materials" data-go="slab">Open the concrete calculator →</a>
+   </details><a class="go" href="#materials" data-go="slab" aria-label="Open the concrete calculator">Calculate →</a></div>
   </article>
   <article class="guide">
-   <h3>How to estimate plaster materials</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><rect x="16" y="18" width="14" height="12" rx="1.5" fill="var(--brick)"/><rect x="32" y="18" width="14" height="12" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="16" y="32" width="8" height="12" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="26" y="32" width="20" height="12" rx="1.5" fill="var(--brick)"/><rect x="16" y="46" width="14" height="12" rx="1.5" fill="var(--brick)"/><rect x="32" y="46" width="14" height="12" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="16" y="60" width="8" height="12" rx="1.5" fill="var(--brick)" opacity="0.8"/><rect x="26" y="60" width="20" height="12" rx="1.5" fill="var(--brick)"/><rect x="48" y="16" width="12" height="60" rx="1.5" fill="var(--mute)" opacity="0.5"/><rect x="64" y="38" width="8" height="34" rx="1.5" fill="var(--hi)"/><path d="M72 55h9" stroke="var(--brick)" stroke-width="5" stroke-linecap="round"/></svg><div><h3>Cement and sand for plaster</h3><p class="gbig"><b>12 mm</b> inside, <b>20 mm</b> outside</p></div></div>
+   <ul class="gfacts"><li><b>3.6</b>bags cement</li><li><b>17.6</b>cft sand</li><li><b>400</b>sq ft covered</li></ul>
+   <p class="gcap">For 12 mm plaster, mix 1 : 4, with 5% extra</p>
+   <div class="gfoot"><details><summary>See the steps</summary>
    <p>Inside walls are usually plastered 12 mm thick and outside walls 20 mm.</p>
    <ol>
     <li>Plaster volume (wet) = area × thickness.</li>
@@ -363,10 +395,13 @@ footer b{color:var(--ink)}
     Area = 37.16 m²; volume = 37.16 × 0.012 = 0.446 m³; dry = 0.593 m³<br>
     Cement = 0.593 ÷ 5 = 0.119 m³ = 3.42 bags, plus 5% = <b style="display:inline">3.6 bags</b><br>
     Sand = 0.119 × 4 = 0.474 m³, plus 5% = <b style="display:inline">0.50 m³ (17.6 cft)</b></div>
-   <a class="go" href="#materials" data-go="plaster">Open the plaster calculator →</a>
+   </details><a class="go" href="#materials" data-go="plaster" aria-label="Open the plaster calculator">Calculate →</a></div>
   </article>
   <article class="guide">
-   <h3>How loan EMI is calculated</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><circle cx="48" cy="48" r="30" fill="var(--brick)"/><path d="M48 48V18A30 30 0 0 1 51.2 77.8Z" fill="var(--hi)"/><circle cx="48" cy="48" r="15" fill="var(--card)"/><text x="48" y="53" text-anchor="middle" font-size="14" font-weight="800" fill="var(--brick)">Nu.</text></svg><div><h3>Monthly payment on a loan</h3><p class="gbig"><b>48%</b> of what you pay can be interest</p></div></div>
+   <ul class="gfacts"><li><b>26,865</b>Nu. a month</li><li><b>180</b>payments</li><li><b>23.4</b>lakh interest</li></ul>
+   <p class="gcap">For a loan of Nu. 25 lakh at 10% for 15 years</p>
+   <div class="gfoot"><details><summary>See the formula</summary>
    <p>EMI (equated monthly instalment) is the fixed amount you pay each month until the loan is repaid. Early payments are mostly interest; later ones are mostly principal.</p>
    <div class="ex"><b>EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</b>
     P = loan amount, r = yearly interest rate ÷ 12 ÷ 100, n = number of months</div>
@@ -375,10 +410,13 @@ footer b{color:var(--ink)}
     (1 + r)<sup>180</sup> = 4.4539<br>
     EMI = 25,00,000 × 0.008333 × 4.4539 ÷ 3.4539 = <b style="display:inline">Nu. 26,865 per month</b><br>
     Total paid = Nu. 48,35,723, of which interest = Nu. 23,35,723</div>
-   <a class="go" href="#emi">Open the EMI calculator →</a>
+   </details><a class="go" href="#emi" aria-label="Open the EMI calculator">Calculate →</a></div>
   </article>
   <article class="guide">
-   <h3>Useful conversions on site</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><rect x="12" y="38" width="72" height="24" rx="4" fill="var(--hi)"/><path d="M20 38v12" stroke="#1d1815" stroke-width="2"/><path d="M28 38v7" stroke="#1d1815" stroke-width="2"/><path d="M36 38v12" stroke="#1d1815" stroke-width="2"/><path d="M44 38v7" stroke="#1d1815" stroke-width="2"/><path d="M52 38v12" stroke="#1d1815" stroke-width="2"/><path d="M60 38v7" stroke="#1d1815" stroke-width="2"/><path d="M68 38v12" stroke="#1d1815" stroke-width="2"/><path d="M76 38v7" stroke="#1d1815" stroke-width="2"/><path d="M22 26h50m-8-6 8 6-8 6M74 74H24m8-6-8 6 8 6" fill="none" stroke="var(--brick)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Conversions you need on site</h3><p class="gbig"><b>1 m</b> is 3.28 ft</p></div></div>
+   <ul class="gfacts"><li><b>10.76</b>sq ft in 1 m²</li><li><b>35.3</b>cft in 1 m³</li><li><b>435.6</b>sq ft in 1 decimal</li></ul>
+   <p class="gcap">Feet, metres, bags, acres, steel weight and more</p>
+   <div class="gfoot"><details><summary>See all 10</summary>
    <div class="scroll"><table>
     <tbody>
      <tr><td>1 metre</td><td>3.2808 feet</td></tr>
@@ -392,10 +430,12 @@ footer b{color:var(--ink)}
      <tr><td>Steel</td><td>7,850 kg per m³</td></tr>
      <tr><td>1 MPa</td><td>1 N/mm² (145.04 psi)</td></tr>
     </tbody></table></div>
-   <a class="go" href="#convert">Open the unit converter →</a>
+   </details><a class="go" href="#convert" aria-label="Open the unit converter">Convert →</a></div>
   </article>
   <article class="guide">
-   <h3>About these estimates</h3>
+   <div class="gtop"><svg class="gpic" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="14" fill="var(--brick-soft)"/><rect x="24" y="20" width="48" height="60" rx="6" fill="var(--card)"/><rect x="38" y="14" width="20" height="12" rx="4" fill="var(--brick)"/><path d="m31 38 4 4 7-8" fill="none" stroke="var(--brick)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="47" y="37" width="18" height="4" rx="1.5" fill="var(--mute)" opacity="0.5"/><path d="m31 52 4 4 7-8" fill="none" stroke="var(--brick)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="47" y="51" width="18" height="4" rx="1.5" fill="var(--mute)" opacity="0.5"/><path d="m31 66 4 4 7-8" fill="none" stroke="var(--brick)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="47" y="65" width="18" height="4" rx="1.5" fill="var(--mute)" opacity="0.5"/></svg><div><h3>Before you place the order</h3><p class="gbig"><b>4 checks</b> that save money</p></div></div>
+   <p class="gcap gtext">The calculators give good planning figures. Wastage, lab mixes and the bar schedule decide the final order.</p>
+   <div class="gfoot"><details><summary>See the 4 checks</summary>
    <p>The calculators give quantities for planning and ordering. Real use depends on brick and aggregate quality, workmanship, site conditions and storage losses.</p>
    <ol>
     <li>Keep wastage at 5% for normal work; increase it for small or difficult jobs.</li>
@@ -403,10 +443,10 @@ footer b{color:var(--ink)}
     <li>Take steel quantities from the bar bending schedule, not from percentages.</li>
     <li>Have an engineer check the figures before ordering for a real project.</li>
    </ol>
-   <a class="go" href="#checklist">Open the site checklist →</a>
+   </details><a class="go" href="#checklist" aria-label="Open the site checklist">Checklist →</a></div>
   </article>
  </div>
- <p class="note" id="own-pages">Each tool also has its own page: <a href="brick-calculator/" style="color:inherit">brick calculator</a>, <a href="concrete-calculator/" style="color:inherit">concrete calculator</a>, <a href="plaster-calculator/" style="color:inherit">plaster calculator</a>, <a href="emi-calculator/" style="color:inherit">EMI calculator</a>, <a href="unit-converter/" style="color:inherit">unit converter</a>, <a href="site-checklist/" style="color:inherit">site inspection checklist</a>.</p>
+ <p class="note" id="own-pages"><b>Full page for each tool</b><a href="brick-calculator/">Brick calculator</a><a href="concrete-calculator/">Concrete calculator</a><a href="plaster-calculator/">Plaster calculator</a><a href="emi-calculator/">EMI calculator</a><a href="unit-converter/">Unit converter</a><a href="site-checklist/">Site checklist</a></p>
 </div></section>
 <footer><div class="wrap"><span>Site Toolkit · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
 
