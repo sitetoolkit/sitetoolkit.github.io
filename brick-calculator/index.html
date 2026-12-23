@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brick calculator: bricks, cement and sand for a wall | Site Toolkit</title>
+<meta name="description" content="Free brick calculator in feet or metres. Enter wall length, height and thickness to get the number of bricks, bags of cement and cft of sand, with a table for 100 sq ft.">
+<link rel="canonical" href="https://sitetoolkit.github.io/brick-calculator/">
+<meta name="author" content="Ugyen Gayleg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Brick calculator: bricks, cement and sand for a wall">
+<meta property="og:description" content="Free brick calculator in feet or metres. Enter wall length, height and thickness to get the number of bricks, bags of cement and cft of sand, with a table for 100 sq ft.">
+<meta property="og:url" content="https://sitetoolkit.github.io/brick-calculator/">
+<meta property="og:site_name" content="Site Toolkit">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Brick calculator", "url": "https://sitetoolkit.github.io/brick-calculator/", "description": "Free brick calculator in feet or metres. Enter wall length, height and thickness to get the number of bricks, bags of cement and cft of sand, with a table for 100 sq ft.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Site Toolkit", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Site Toolkit", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Brick calculator", "item": "https://sitetoolkit.github.io/brick-calculator/"}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tools.css">
+</head>
+<body data-page="brick-calculator" data-kinds="brick">
+<header class="hero small"><div class="wrap">
+ <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Site Toolkit</a></div>
+ <h1>Brick calculator</h1>
+ <p>Enter the wall size to get the number of bricks, bags of cement and sand to order.</p>
+</div></header>
+<nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../brick-calculator/" aria-current="page">Bricks</a><a href="../concrete-calculator/">Concrete</a><a href="../plaster-calculator/">Plaster</a><a href="../emi-calculator/">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/">Checklist</a></div></nav>
+<main><div class="wrap">
+<section class="pane panel" id="p-materials">
+ <div class="grid">
+  <div>
+   <h2>Your wall</h2>
+   <p class="lead">Change any value and the answer updates at once.</p>
+   <div class="fields" style="margin-bottom:16px"><div class="full"><label for="mU">Measure in</label><select id="mU"><option value="ft">Feet and inches (ft, in, sq ft)</option><option value="m">Metres and millimetres (m, mm, m²)</option></select></div></div>
+   <div class="fields" data-for="brick">
+    <div><label for="bL">Wall length (<span data-u="len">ft</span>)</label><input id="bL" type="number" inputmode="decimal" min="0" value="20"></div>
+    <div><label for="bH">Wall height (<span data-u="len">ft</span>)</label><input id="bH" type="number" inputmode="decimal" min="0" value="10"></div>
+    <div><label for="bT">Wall thickness</label><select id="bT"><option value="0.1">100 mm / 4 in (half brick)</option><option value="0.2" selected>200 mm / 8 in (one brick)</option><option value="0.3">300 mm / 12 in (one and a half brick)</option><option value="0.4">400 mm / 16 in (two brick)</option><option value="0.5">500 mm / 20 in (two and a half brick)</option><option value="custom">Custom thickness</option></select></div>
+    <div id="bTcWrap" hidden><label for="bTc">Custom thickness (<span data-u="thk">inch</span>)</label><input id="bTc" type="number" inputmode="decimal" min="0" value="9"></div>
+    <div><label for="bMix">Mortar mix (cement : sand)</label><select id="bMix"><option value="4">1 : 4</option><option value="5">1 : 5</option><option value="6" selected>1 : 6</option></select></div>
+    <div class="full"><label for="bW">Wastage (%)</label><input id="bW" type="number" inputmode="decimal" min="0" value="5"></div>
+   </div>
+  </div>
+  <div class="result" aria-live="polite">
+   <p class="biglabel" id="mBigLabel"></p>
+   <div class="big" id="mBig"></div>
+   <ul class="rows" id="mRows"></ul>
+   <p class="note">Uses 190 × 90 × 90 mm bricks with a 10 mm joint (500 per m³ of wall) and 50 kg cement bags. Take off doors and windows before you enter the wall size.</p>
+  </div>
+ </div>
+</section>
+<div class="text">
+<h2>Bricks, cement and sand for 100 sq ft of wall</h2>
+<p>Use this table for a quick check. It already includes 5% wastage.</p>
+<div class="scroll"><table><thead><tr><th>Wall thickness</th><th>Bricks</th><th>Cement, mix 1 : 4</th><th>Cement, mix 1 : 6</th><th>Sand, mix 1 : 6</th></tr></thead><tbody><tr><td>4 in / 100 mm</td><td>488</td><td>1.7 bags</td><td>1.2 bags</td><td>9.1 cft</td></tr><tr><td>8 in / 200 mm</td><td>976</td><td>3.4 bags</td><td>2.5 bags</td><td>18.1 cft</td></tr><tr><td>12 in / 300 mm</td><td>1,464</td><td>5.2 bags</td><td>3.7 bags</td><td>27.2 cft</td></tr></tbody></table></div>
+<h2>How to take off doors and windows</h2>
+<p>Work out the full wall area first, then subtract every opening. The calculator needs the net size, so change the length until length × height equals your net area.</p>
+<div class="ex"><b>Example: a wall 30 ft long and 10 ft high, 8 in thick</b>
+One door 3 ft × 7 ft = 21 sq ft, one window 4 ft × 4 ft = 16 sq ft<br>
+Net area = 300 − 21 − 16 = 263 sq ft<br>
+Enter length 26.3 ft and height 10 ft, mortar 1 : 6, wastage 5%<br>
+Order <b style="display:inline">2,566 bricks</b>, <b style="display:inline">6.5 bags of cement</b> and <b style="display:inline">47.6 cft of sand</b></div>
+<h2>Where the numbers come from</h2>
+<p>A brick of 190 × 90 × 90 mm takes up 200 × 100 × 100 mm of wall together with its 10 mm joint. That is 0.002 m³, so one cubic metre of wall holds 500 bricks. The space that the bricks do not fill is mortar. The calculator multiplies the wet mortar by 1.33 to get the dry cement and sand, then splits it by the mix ratio.</p>
+<h2>Common questions</h2>
+<h3>My bricks are a different size. Can I still use this?</h3>
+<p>Cement and sand will be close, but the number of bricks will not. Measure one brick in metres, add 0.01 m to its length, width and height, multiply the three numbers, and divide 1 by the answer. That gives your bricks for each m³ of wall.</p>
+<h3>Which mortar mix should I choose?</h3>
+<p>1 : 6 is common for one-brick and thicker walls. Half-brick walls are thin, so a richer mix such as 1 : 4 is often used. Follow the specification of your project if there is one.</p>
+<h3>How much wastage should I add?</h3>
+<p>5% suits normal work. Use more for walls with many corners and openings, or when bricks travel a long way on a rough road.</p>
+</div>
+</div></main>
+<footer><div class="wrap"><span>Site Toolkit · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
+<script src="../tools.js"></script>
+</body>
+</html>

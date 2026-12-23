@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI calculator for home and vehicle loans in Nu. | Site Toolkit</title>
+<meta name="description" content="Free EMI calculator in Bhutanese ngultrum and 17 other currencies. See the monthly payment, total interest and a year-by-year table for any loan.">
+<link rel="canonical" href="https://sitetoolkit.github.io/emi-calculator/">
+<meta name="author" content="Ugyen Gayleg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EMI calculator for home and vehicle loans in Nu.">
+<meta property="og:description" content="Free EMI calculator in Bhutanese ngultrum and 17 other currencies. See the monthly payment, total interest and a year-by-year table for any loan.">
+<meta property="og:url" content="https://sitetoolkit.github.io/emi-calculator/">
+<meta property="og:site_name" content="Site Toolkit">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "EMI calculator", "url": "https://sitetoolkit.github.io/emi-calculator/", "description": "Free EMI calculator in Bhutanese ngultrum and 17 other currencies. See the monthly payment, total interest and a year-by-year table for any loan.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Site Toolkit", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Site Toolkit", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "EMI calculator", "item": "https://sitetoolkit.github.io/emi-calculator/"}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tools.css">
+</head>
+<body data-page="emi-calculator" data-kinds="">
+<header class="hero small"><div class="wrap">
+ <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Site Toolkit</a></div>
+ <h1>EMI calculator for loans in Nu.</h1>
+ <p>Enter the loan amount, interest rate and years to see the monthly payment and the total interest.</p>
+</div></header>
+<nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../brick-calculator/">Bricks</a><a href="../concrete-calculator/">Concrete</a><a href="../plaster-calculator/">Plaster</a><a href="../emi-calculator/" aria-current="page">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/">Checklist</a></div></nav>
+<main><div class="wrap">
+<section class="pane panel" id="p-emi">
+ <div class="grid">
+  <div>
+   <h2>Your loan</h2>
+   <p class="lead">Works in ngultrum and 17 other currencies.</p>
+   <div class="fields">
+    <div class="full"><label for="eC">Currency</label><select id="eC"></select></div>
+    <div class="full"><label for="eP" id="ePL">Loan amount</label><input id="eP" type="number" inputmode="decimal" min="0" value="2500000"></div>
+    <div><label for="eR">Interest rate (% per year)</label><input id="eR" type="number" inputmode="decimal" min="0" step="0.1" value="10"></div>
+    <div><label for="eY">Term (years)</label><input id="eY" type="number" inputmode="numeric" min="1" max="40" value="15"></div>
+   </div>
+  </div>
+  <div class="result" aria-live="polite">
+   <p class="biglabel">Monthly payment (EMI)</p>
+   <div class="big" id="eBig"></div>
+   <div class="bar"><span class="p" id="eBarP"></span><span class="i" id="eBarI"></span></div>
+   <div class="key"><span><i style="background:var(--brick)"></i>Loan amount</span><span><i style="background:var(--hi)"></i>Interest</span></div>
+   <ul class="rows" id="eRows"></ul>
+   <details><summary>Year-by-year breakdown</summary><div class="scroll"><table id="eTable"></table></div></details>
+  </div>
+ </div>
+</section>
+<div class="text">
+<h2>Monthly payment for each Nu.&nbsp;1,00,000 borrowed</h2>
+<p>Find your interest rate and term, then multiply by the number of lakhs you borrow.</p>
+<div class="scroll"><table><thead><tr><th>Interest rate</th><th>5 years</th><th>10 years</th><th>15 years</th><th>20 years</th></tr></thead><tbody><tr><td>7%</td><td>1,980</td><td>1,161</td><td>899</td><td>775</td></tr><tr><td>8%</td><td>2,028</td><td>1,213</td><td>956</td><td>836</td></tr><tr><td>9%</td><td>2,076</td><td>1,267</td><td>1,014</td><td>900</td></tr><tr><td>10%</td><td>2,125</td><td>1,322</td><td>1,075</td><td>965</td></tr><tr><td>11%</td><td>2,174</td><td>1,378</td><td>1,137</td><td>1,032</td></tr><tr><td>12%</td><td>2,224</td><td>1,435</td><td>1,200</td><td>1,101</td></tr></tbody></table></div>
+<div class="ex"><b>Example: Nu. 10,00,000 at 9%</b>
+For 10 years: 10 × 1,267 = about Nu. 12,668 each month. Total interest = Nu. 5,20,109<br>
+For 20 years: about Nu. 8,997 each month. Total interest = Nu. 11,59,342</div>
+<p>The longer loan is easier each month, but you pay 2.2 times as much interest.</p>
+<h2>What to ask the bank</h2>
+<ul><li>Is the interest rate fixed, or can it change?</li><li>Is there a processing fee or insurance on top of the EMI?</li><li>Can I pay extra or close the loan early, and is there a charge?</li><li>For a construction loan, does the EMI start now or when the building is finished?</li></ul>
+<h2>Common questions</h2>
+<h3>Why is most of the first payment interest?</h3>
+<p>Interest is charged on the amount you still owe. At the start you owe the full loan, so the interest is high. Each payment lowers the balance, and more of the next payment goes to the loan itself. Open the year-by-year table above to see it.</p>
+<h3>Does paying extra help?</h3>
+<p>Yes, most of all in the early years. Extra money goes straight to the balance, so all later interest is lower. Ask the bank first if there is a charge.</p>
+<h3>Will the bank give me the same number?</h3>
+<p>It should be close. Banks may round differently, count days instead of months, or add fees. The bank's own schedule is the correct one. The interest rates in the table are examples, not offers.</p>
+</div>
+</div></main>
+<footer><div class="wrap"><span>Site Toolkit · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
+<script src="../tools.js"></script>
+</body>
+</html>

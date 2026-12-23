@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concrete calculator: cement, sand, aggregate and steel | Site Toolkit</title>
+<meta name="description" content="Free concrete calculator for slab, column, beam, footing and staircase. Get bags of cement, sand, aggregate and steel for M7.5 to M25 in feet or metres.">
+<link rel="canonical" href="https://sitetoolkit.github.io/concrete-calculator/">
+<meta name="author" content="Ugyen Gayleg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Concrete calculator: cement, sand, aggregate and steel">
+<meta property="og:description" content="Free concrete calculator for slab, column, beam, footing and staircase. Get bags of cement, sand, aggregate and steel for M7.5 to M25 in feet or metres.">
+<meta property="og:url" content="https://sitetoolkit.github.io/concrete-calculator/">
+<meta property="og:site_name" content="Site Toolkit">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Concrete calculator", "url": "https://sitetoolkit.github.io/concrete-calculator/", "description": "Free concrete calculator for slab, column, beam, footing and staircase. Get bags of cement, sand, aggregate and steel for M7.5 to M25 in feet or metres.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Site Toolkit", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Site Toolkit", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Concrete calculator", "item": "https://sitetoolkit.github.io/concrete-calculator/"}]}]</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tools.css">
+</head>
+<body data-page="concrete-calculator" data-kinds="slab column beam footing stair">
+<header class="hero small"><div class="wrap">
+ <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Site Toolkit</a></div>
+ <h1>Concrete calculator for slab, column, beam and footing</h1>
+ <p>Choose the part you are casting, enter its size and grade, and get cement, sand, aggregate and steel.</p>
+</div></header>
+<nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../brick-calculator/">Bricks</a><a href="../concrete-calculator/" aria-current="page">Concrete</a><a href="../plaster-calculator/">Plaster</a><a href="../emi-calculator/">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/">Checklist</a></div></nav>
+<main><div class="wrap">
+<section class="pane panel" id="p-materials">
+ <div class="grid">
+  <div>
+   <h2>Your concrete work</h2>
+   <p class="lead">Choose the type of work first.</p>
+   <div class="fields" style="margin-bottom:16px"><div class="full"><label for="mU">Measure in</label><select id="mU"><option value="ft">Feet and inches (ft, in, sq ft)</option><option value="m">Metres and millimetres (m, mm, m²)</option></select></div></div>
+   <div class="seg" role="group" aria-label="Type of work">
+    <button type="button" data-kind="slab">Slab</button><button type="button" data-kind="column">Column</button><button type="button" data-kind="beam">Beam</button><button type="button" data-kind="footing">Footing</button><button type="button" data-kind="stair">Staircase</button>
+   </div>
+   <div id="cGroups"></div>
+   <div class="fields" data-for="cshared" style="margin-top:16px">
+    <div class="full"><label for="cMix">Concrete grade (Cement : Sand : Aggregate)</label><select id="cMix"><option value="1,4,8">M7.5 (1 : 4 : 8), lean / plain concrete</option><option value="1,3,6">M10 (1 : 3 : 6)</option><option value="1,2,4">M15 (1 : 2 : 4)</option><option value="1,1.5,3" selected>M20 (1 : 1.5 : 3)</option><option value="1,1,2">M25 (1 : 1 : 2)</option></select></div>
+    <div class="full"><label for="cW">Wastage (%)</label><input id="cW" type="number" inputmode="decimal" min="0" value="5"></div>
+   </div>
+  </div>
+  <div class="result" aria-live="polite">
+   <p class="biglabel" id="mBigLabel"></p>
+   <div class="big" id="mBig"></div>
+   <ul class="rows" id="mRows"></ul>
+   <p class="note">Uses nominal mix ratios, a dry-volume factor of 1.54 and 50 kg bags. M25 and above are normally designed mixes. Steel is only a rule of thumb: follow your structural drawings. The staircase is one flight; add landings as a slab.</p>
+  </div>
+ </div>
+</section>
+<div class="text">
+<h2>Materials for 100 sq ft of slab, M20</h2>
+<p>These figures include 5% wastage.</p>
+<div class="scroll"><table><thead><tr><th>Slab thickness</th><th>Concrete</th><th>Cement</th><th>Sand</th><th>Aggregate</th></tr></thead><tbody><tr><td>4 in</td><td>33.3 cft</td><td>8.0 bags</td><td>14.7 cft</td><td>29.4 cft</td></tr><tr><td>5 in</td><td>41.7 cft</td><td>10.0 bags</td><td>18.4 cft</td><td>36.8 cft</td></tr><tr><td>6 in</td><td>50.0 cft</td><td>12.0 bags</td><td>22.1 cft</td><td>44.1 cft</td></tr></tbody></table></div>
+<h2>Worked examples</h2>
+<div class="ex"><b>Four columns, 12 in × 12 in, 10 ft high, M20</b>
+Volume = 4 × 1 × 1 × 10 = 40 cft (1.13 m³)<br>
+Cement = <b style="display:inline">9.6 bags</b>, sand = 17.6 cft, aggregate = 35.3 cft<br>
+Steel at 2% = about 187 kg</div>
+<div class="ex"><b>Four footings, 5 ft × 5 ft, 15 in thick, M20</b>
+Volume = 4 × 5 × 5 × 1.25 = 125 cft (3.54 m³)<br>
+Cement = <b style="display:inline">30.0 bags</b>, sand = 55.1 cft, aggregate = 110.3 cft</div>
+<h2>What the grade means</h2>
+<p>M20 means concrete that should reach 20 N/mm² in a 150 mm cube test at 28 days. The ratio 1 : 1.5 : 3 is the nominal mix of cement, sand and aggregate for that grade.</p>
+<div class="scroll"><table><thead><tr><th>Grade</th><th>Ratio</th><th>Often used for</th></tr></thead><tbody><tr><td>M7.5</td><td>1 : 4 : 8</td><td>Levelling course under footings</td></tr><tr><td>M10</td><td>1 : 3 : 6</td><td>Levelling course, plain concrete</td></tr><tr><td>M15</td><td>1 : 2 : 4</td><td>Plain concrete floors</td></tr><tr><td>M20</td><td>1 : 1.5 : 3</td><td>Reinforced slabs, beams and columns</td></tr><tr><td>M25</td><td>1 : 1 : 2</td><td>Reinforced concrete, normally a designed mix</td></tr></tbody></table></div>
+<p>The structural drawings decide the grade. Do not lower it to save cement.</p>
+<h2>Common questions</h2>
+<h3>Why is the dry volume 1.54 times the wet volume?</h3>
+<p>Dry sand and aggregate have air between the grains. When you add water and compact the concrete, the finer material fills these gaps and the total shrinks. So you need about 1.54 m³ of dry materials for 1 m³ of finished concrete.</p>
+<h3>Can I use the steel weight for ordering?</h3>
+<p>Use it only for an early budget. For ordering, take the weight from the bar bending schedule. The percentages here are 1% for slabs, 2% for columns, 1.5% for beams and 0.8% for footings, and you can change them.</p>
+<h3>How much water do I need?</h3>
+<p>Water depends on the mix design and on how wet the sand is, so this calculator does not guess it. Too much water makes concrete weak. Measure it for every batch.</p>
+</div>
+</div></main>
+<footer><div class="wrap"><span>Site Toolkit · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
+<script src="../tools.js"></script>
+</body>
+</html>
