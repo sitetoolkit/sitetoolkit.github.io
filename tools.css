@@ -104,6 +104,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .dtop button{border:0;background:transparent;color:var(--mute);font-size:14px;padding:8px 4px}
 .dnum{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:10px}.dnum label{font-size:13px;white-space:nowrap}
 .ded .dwarn{color:var(--brick);color:light-dark(#9e3b26,#f0a08c);font-weight:600;margin:12px 0 0}#dTip{margin:12px 0 0}.ded .dhow{margin:8px 0 0;font-size:13px;color:var(--ink)}#qMore{margin-top:14px}
+.lead a{color:inherit;font-weight:600}
 .guides{padding:8px 0 56px}
 .guides>.wrap>h2{margin:0 0 6px}
 .gcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
