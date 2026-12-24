@@ -17,7 +17,7 @@ const WALL={brick:['Bricks, 190 × 90 × 90 mm','Bricks',1,'nos',1],cbrick:['Cem
 const MASONRY=['brick','cbrick','solid','cseb'],own=k=>k==='stone'||k==='earth';
 const choices=k=>k==='load'?MASONRY:own(k)?['none',...Object.keys(WALL).filter(w=>w!=='none')]:Object.keys(WALL);
 const RID=['rC','rS','rN','rA','rB'],SAND=1.6,AGG=1.5,STONE=1.5; /* tonnes in one loose m³ */
-const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws',...RID];
+const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws','vu',...RID];
 const list=(id,o,v)=>{$(id).innerHTML=o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$(id).value=v;if(!$(id).value)$(id).value=o[0][0]};
 const wallList=v=>list('wl',choices($('st').value).map(k=>[k,WALL[k][0]]),v);
 let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -61,11 +61,13 @@ function calc(){
  const q={};L.forEach(([k,,r,,f,add,,d])=>{const x=(A*r*(f||0)+add)*w;q[k]=k==='brick'?Math.ceil(+x.toFixed(6)):+(Math.round((x+1e-9)*10**d)/10**d).toFixed(d)});
  return {A,fl,w,L,q,eng:cft('en','eu'),soling,wall,main,extra,kind,trad,wallName:W[1],use:USE[$('ty').value][0]};
 }
+/* sand and stone: the chosen unit first, then the other two */
+function loose(t,d){const v={mt:fmt(t,1)+'\u00a0mt',m3:fmt(t/d,1)+'\u00a0m³',cft:fmt(t/d/CFT)+'\u00a0cft'},u=$('vu').value;return [v[u],Object.keys(v).filter(k=>k!==u).map(k=>v[k]).join(' or ')]}
 function show(){
  const c=calc(),q=c.q;
  $('bBig').innerHTML=`<span class="n">${fmt(q.cement,1)}</span><small>mt</small>`;
  const row=(a,b,s='')=>`<li><span>${a}</span><b>${b}${s?` <span class="sub">(${s})</span>`:''}</b></li>`,nm=k=>c.L.find(l=>l[0]===k)[1];
- $('bRows').innerHTML=row('Cement in bags',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags')+row('Sand',fmt(q.sand,1)+' mt',fmt(q.sand/SAND/CFT)+' cft')+row('Aggregates',fmt(q.agg,1)+' mt',fmt(q.agg/AGG/CFT)+' cft')+row('Boulders',fmt(q.boulder,1)+' mt',fmt(q.boulder/STONE/CFT)+' cft')
+ $('bRows').innerHTML=row('Cement in bags',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags')+row('Sand',...loose(q.sand,SAND))+row('Aggregates',...loose(q.agg,AGG))+row('Boulders',...loose(q.boulder,STONE))
   +row('TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt')+('frame' in q?row('Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':''):'')+(q.brick||!('panel' in q||own(c.kind))?row(nm('brick'),fmt(q.brick)+' nos'):'')+('panel' in q?row(nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft'):'')+('earth' in q?row('Soil for the walls',fmt(q.earth,1)+' m³'):'')
   +row('Timber',fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³')+(c.eng?row('Engineered timber',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³'):'');
  const miss=notes(c);
@@ -103,7 +105,7 @@ function report(){
  info.push(['Wastage',val('ws')+'%, included']);
  info.forEach(([a,b])=>{const l=wrap(b,X-M-160,11.5,700);need(l.length*15+4);T(a,M,y+10,11.5,400,MUTE);l.forEach((t,n)=>T(t,M+160,y+10+n*15,11.5,700,INK));y+=l.length*15+4});
  head('Materials needed');g.fillStyle=SOFT;g.fillRect(M,y,X-M,24);T('Material',M+8,y+16,10.5,700,INK);T('Quantity',M+350,y+16,10.5,700,INK,'right');T('Same in other units',X-8,y+16,10.5,700,INK,'right');y+=24;
- const nm=k=>c.L.find(l=>l[0]===k)[1],m3=(t,d)=>`${fmt(t/d/CFT)} cft`,R=[['Cement',fmt(q.cement,1)+' mt',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags of 50 kg'],['Sand',fmt(q.sand,1)+' mt',m3(q.sand,SAND)],['Aggregates',fmt(q.agg,1)+' mt',m3(q.agg,AGG)],['Boulders',fmt(q.boulder,1)+' mt',m3(q.boulder,STONE)],['TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt']];
+ const nm=k=>c.L.find(l=>l[0]===k)[1],R=[['Cement',fmt(q.cement,1)+' mt',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags of 50 kg'],['Sand',...loose(q.sand,SAND)],['Aggregates',...loose(q.agg,AGG)],['Boulders',...loose(q.boulder,STONE)],['TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt']];
  if('frame' in q)R.push(['Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':'']);
  if(q.brick)R.push([nm('brick'),fmt(q.brick)+' nos','']);if('panel' in q)R.push([nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft']);if('earth' in q)R.push(['Soil for the walls (rammed)',fmt(q.earth,1)+' m³',fmt(q.earth/CFT)+' cft']);
  R.push([c.trad?'Timber':'Timber (doors and windows only)',fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³']);if(c.eng)R.push(['Engineered timber (as entered)',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³']);
