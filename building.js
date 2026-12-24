@@ -16,8 +16,13 @@ const WALL={brick:['Bricks, 190 × 90 × 90 mm','Bricks',1,'nos',1],cbrick:['Cem
  board:['Gypsum or cement boards on a metal frame','Wall boards, both sides',0.02,'m²',0],panel:['Insulated sandwich panels','Sandwich panels',0.01,'m²',0],sheet:['Metal sheets','Metal wall sheets',0.01,'m²',0],glass:['Glass walls','Glass walls',0.01,'m²',0],wood:['Timber boards','Timber wall boards',0.01,'m²',0],ekra:['Ekra (bamboo or wood strips with plaster)','Ekra walls',0.01,'m²',0],none:['No other walls','',0,'',0]};
 const MASONRY=['brick','cbrick','solid','cseb'],own=k=>k==='stone'||k==='earth';
 const choices=k=>k==='load'?MASONRY:own(k)?['none',...Object.keys(WALL).filter(w=>w!=='none')]:Object.keys(WALL);
+/* timber work: [wooden roof, wooden upper floors, share of the outside with rabsel and cornice, name in the report, explanation] */
+const WOOD={doors:[0,0,0,'doors and windows','Counts only the frames and shutters of doors and windows.'],later:[0,0,0,'doors and windows only for now','Counts only doors and windows for now. Come back when you know more.'],roof:[1,0,0,'with wooden roof','Adds the wooden frame of the roof.'],
+ front:[1,0,0.25,'with wooden roof, rabsel and cornice in front','Adds a wooden roof, and rabsel and cornice on the front side.'],full:[1,1,1,'full traditional work','Adds a wooden roof, wooden upper floors, and rabsel and cornice on all four sides.'],own:[0,0,0,'quantity entered','Enter what you know. Doors and windows are counted already.']};
+/* m³ of wood, from usual member sizes: 0.035 for 1 m² of roof, 0.053 for 1 m² of floor, 0.104 for 1 m of outside wall on each floor, 0.024 for 1 m² of timber frame */
+function wood(k,A,fl,kind){const [r,f,s]=WOOD[k],foot=A*SQFT/fl,round=4*Math.sqrt(foot)*1.1;return r*foot*1.4*0.035+f*foot*(fl-1)*0.053+s*round*fl*0.104+(kind==='timber'&&k!=='own'?A*SQFT*0.024:0)}
 const RID=['rC','rS','rN','rA','rB'],SAND=1.6,AGG=1.5,STONE=1.5; /* tonnes in one loose m³ */
-const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws','vu',...RID];
+const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws','vu','rm',...RID];
 const list=(id,o,v)=>{$(id).innerHTML=o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$(id).value=v;if(!$(id).value)$(id).value=o[0][0]};
 const wallList=v=>list('wl',choices($('st').value).map(k=>[k,WALL[k][0]]),v);
 let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -46,11 +51,11 @@ function usual(){
  }
  return [c,s,n,a,$('wl').value==='none'?0:b,p];
 }
-const setRates=()=>usual().forEach((v,i)=>$([...RID,'rP'][i]).value=+v.toFixed(4));
+const setRates=()=>{$('rT').value=0.06;usual().forEach((v,i)=>$([...RID,'rP'][i]).value=+v.toFixed(5))};
 function calc(){
  const m=unit==='m',A=val('ar')*(m?1/SQFT:1),fl=Math.max(1,Math.round(val('fl'))||1),w=1+val('ws')/100,len=m?1:FT,thk=m?0.001:0.0254,kind=$('st').value,W=WALL[$('wl').value];
  const soling=A*SQFT/fl*pack(),main=own(kind)?val('wL')*val('wH')*len*len*val('wT')*thk*fl:0,extra=$('rw').value==='yes'?val('sL')*val('sH')*len*len*val('sT')*thk:0;
- const wall=extra+(kind==='stone'?main:0),earth=kind==='earth'?main:0,trad=$('tr').value==='yes'?cft('tt','tu'):0,stone=soling+wall*1.15; /* 1.15 m³ of stone for 1 m³ of wall */
+ const wall=extra+(kind==='stone'?main:0),earth=kind==='earth'?main:0,trad=$('tr').value==='own'?cft('tt','tu'):wood($('tr').value,A,fl,kind)/CFT,stone=soling+wall*1.15; /* 1.15 m³ of stone for 1 m³ of wall */
  const mor=wall*0.33*1.33,R=RID.map(val),pcs=W[3]==='nos'; /* dry mortar 1 : 6 in the stone walls */
  /* [key, name, rate, unit of the rate, factor to the final unit, added, final unit, decimals] */
  const L=[['sand','Sand',R[2],'cft',CFT*SAND,mor*6/7*SAND,'mt',1],['boulder','Boulders',0,'','',stone*STONE,'mt',1],['agg','Aggregates',R[3],'cft',CFT*AGG,0,'mt',1],['timber','Timber',val('rT'),'cft',1,trad,'cft',0],
@@ -59,7 +64,7 @@ function calc(){
  if(W[3]==='m²')L.push(['panel',W[1],R[4],'bricks',W[2],0,'m²',0]);
  if(earth)L.push(['earth','Soil for the walls (rammed)',0,'','',earth,'m³',1]);
  const q={};L.forEach(([k,,r,,f,add,,d])=>{const x=(A*r*(f||0)+add)*w;q[k]=k==='brick'?Math.ceil(+x.toFixed(6)):+(Math.round((x+1e-9)*10**d)/10**d).toFixed(d)});
- return {A,fl,w,L,q,eng:cft('en','eu'),soling,wall,main,extra,kind,trad,wallName:W[1],use:USE[$('ty').value][0]};
+ return {A,fl,w,L,q,eng:$('tr').value==='own'?cft('en','eu'):0,soling,wall,main,extra,kind,trad,wallName:W[1],use:USE[$('ty').value][0]};
 }
 /* sand and stone: the chosen unit first, then the other two */
 function loose(t,d){const v={mt:fmt(t,1)+'\u00a0mt',m3:fmt(t/d,1)+'\u00a0m³',cft:fmt(t/d/CFT)+'\u00a0cft'},u=$('vu').value;return [v[u],Object.keys(v).filter(k=>k!==u).map(k=>v[k]).join(' or ')]}
@@ -79,10 +84,9 @@ function notes(c){
  const k=c.kind,miss=[];
  if(own(k)&&!c.main)miss.push('Enter the length of the main walls.');
  if($('rw').value==='yes'&&!c.extra)miss.push('Enter the length of the stone retaining or boundary wall.');
- if($('tr').value==='yes'&&!c.trad)miss.push('Enter how much other timber there is. Now only doors and windows are counted.');
  if($('so').value==='own'&&!val('sp'))miss.push('Enter the thickness of the stone packing.');
- if(k==='timber'&&!c.trad)miss.push('Enter the timber of the frame under Other timber work.');
- if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and enter it under Material rates.');
+ if(k==='timber'&&!c.trad)miss.push('Enter the timber of the frame.');
+ if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and enter it under Calculate with, own quantities.');
  if((k==='load'||own(k))&&c.fl>2)miss.push('Load-bearing walls are normally used only up to 2 floors. Ask a structural engineer.');
  if(k==='peb'&&c.fl>1)miss.push('The PEB steel weight is for one floor. More floors need more steel, so ask the supplier.');
  if($('ty').value==='temple')miss.push('Thick walls, statue bases and chortens need much more than these rates.');
@@ -108,8 +112,8 @@ function report(){
  const nm=k=>c.L.find(l=>l[0]===k)[1],R=[['Cement',fmt(q.cement,1)+' mt',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags of 50 kg'],['Sand',...loose(q.sand,SAND)],['Aggregates',...loose(q.agg,AGG)],['Boulders',...loose(q.boulder,STONE)],['TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt']];
  if('frame' in q)R.push(['Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':'']);
  if(q.brick)R.push([nm('brick'),fmt(q.brick)+' nos','']);if('panel' in q)R.push([nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft']);if('earth' in q)R.push(['Soil for the walls (rammed)',fmt(q.earth,1)+' m³',fmt(q.earth/CFT)+' cft']);
- R.push([c.trad?'Timber':'Timber (doors and windows only)',fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³']);if(c.eng)R.push(['Engineered timber (as entered)',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³']);
- R.forEach(([a,b,d])=>{need(26);T(a,M+8,y+17,12,400,INK);T(b,M+350,y+17,12.5,800,INK,'right');T(d,X-8,y+17,11,400,MUTE,'right');y+=25;rule()});
+ R.push([`Timber (${WOOD[$('tr').value][3]})`,fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³']);R.push(c.eng?['Engineered timber',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³']:['Engineered timber','To be decided','']);
+ R.forEach(([a,b,d])=>{need(26);T(a,M+8,y+17,a.length>38?9.5:12,400,INK);T(b,M+350,y+17,12.5,800,INK,'right');T(d,X-8,y+17,11,400,MUTE,'right');y+=25;rule()});
  const miss=notes(c);if(miss.length){head('Please check');miss.forEach(t=>{const l=wrap(t,X-M-14,11,400);need(l.length*15+4);T('•',M,y+10,11,800,RED);l.forEach((a,n)=>T(a,M+14,y+10+n*15,11,400,INK));y+=l.length*15+4})}
  y+=12;const end=wrap('This is a rough estimate for early planning. Do not order from it. The final quantities must come from the drawings, the bar bending schedule and the BoQ.',X-M-24,11,700);need(end.length*15+20);g.fillStyle=SOFT;g.fillRect(M,y,X-M,end.length*15+18);g.fillStyle=RED;g.fillRect(M,y,4,end.length*15+18);end.forEach((t,n)=>T(t,M+16,y+20+n*15,11,700,INK));y+=end.length*15+18;
  const rt=[['Cement',val('rC')+' bag'],['TMT bars',val('rS')+' kg'],['Sand',val('rN')+' cft'],['Aggregates',val('rA')+' cft'],...(val('rP')?[['Structural steel',val('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',val('rB')+' nos']]:[]),['Door and window timber',val('rT')+' cft']],cw=(X-M-20)/2;
@@ -127,11 +131,11 @@ function report(){
  return new File(ps,`Material-estimate${f?'-'+f:''}.pdf`,{type:'application/pdf'});
 }
 /* ---- inputs ---- */
-const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='yes',so:$('so').value==='own'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
- $('wlN').textContent=own(k)?'Inside walls':'Walls';$('mwN').textContent=k==='earth'?'Rammed earth walls':'Stone walls'};
-$('st').addEventListener('input',()=>{const k=$('st').value;wallList(own(k)?'none':k==='peb'?'panel':k==='lgsf'?'board':k==='timber'?'wood':'brick');if(k==='timber')$('tr').value='yes';setRates();parts()});
+const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='own',rm:$('rm').value==='own',so:$('so').value==='own'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
+ $('wlN').textContent=own(k)?'Inside walls':'Walls';$('trH').textContent=WOOD[$('tr').value][4];$('mwN').textContent=k==='earth'?'Rammed earth walls':'Stone walls'};
+$('st').addEventListener('input',()=>{const k=$('st').value;wallList(own(k)?'none':k==='peb'?'panel':k==='lgsf'?'board':k==='timber'?'wood':'brick');setRates();parts()});
 $('ty').addEventListener('input',setRates);$('wl').addEventListener('input',setRates);['rw','tr','so'].forEach(i=>$(i).addEventListener('input',parts));
-$('reR').addEventListener('click',()=>{setRates();$('rT').value=0.06;save();show()});
+$('rm').addEventListener('input',()=>{setRates();parts()});
 $('un').addEventListener('input',()=>{toUnit($('un').value,true);labels()});
 /* a new unit keeps the same quantity */
 [['tt','tu',{cft:1,m3:1/CFT}],['en','eu',{cft:1,m3:1/CFT}],['sp','su',IN1]].forEach(([i,u,k])=>{let last=$(u).value;$(u).addEventListener('input',()=>{const v=parseFloat($(i).value);if(isFinite(v))$(i).value=+(v*k[last]/k[$(u).value]).toPrecision(6);last=$(u).value})});
@@ -142,5 +146,5 @@ const can=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new 
 $('bShare').hidden=!can;if(!can)$('bSave').className='primary';
 $('bShare').addEventListener('click',()=>{if(ok())navigator.share({files:[report()]}).catch(e=>{if(e.name!=='AbortError')$('bMsg').textContent='Sharing did not work. Press Save PDF, then send the file.'})});
 $('bSave').addEventListener('click',()=>{if(!ok())return;const f=report(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('bMsg').textContent='PDF saved: '+f.name});
-if(newUse||!old.rC)setRates();labels();parts();show();
+if($('rm').value!=='own'||!old.rC)setRates();labels();parts();show();
 }
