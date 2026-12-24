@@ -15,7 +15,7 @@
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Building material estimate", "url": "https://sitetoolkit.github.io/building-estimate/", "description": "Free building material calculator for houses, offices, schools, hospitals, PEB and more. Enter the built-up area to get cement, steel, sand, aggregates, boulders, bricks or blocks and timber.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Building material estimate", "item": "https://sitetoolkit.github.io/building-estimate/"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tools.css?v=9">
+<link rel="stylesheet" href="../tools.css?v=10">
 </head>
 <body data-page="building-estimate" data-kinds="">
 <header class="hero small"><div class="wrap">
@@ -28,8 +28,7 @@
 <section class="pane panel">
  <div class="grid">
   <div>
-   <h2>Your building</h2>
-   <p class="lead">Fill in what you know. The answer changes at once.</p>
+   <h2>Building details</h2>
    <div class="fields">
     <div class="full"><label for="nm">Project name</label><input id="nm" data-k="nm" autocomplete="off" placeholder="Name of the project"></div>
     <div><label for="un">Measure in</label><select id="un"><option value="ft" selected>Feet and inches</option><option value="m">Metres and mm</option></select></div><div><label for="ar">Built-up area, all floors (<span data-u="a">sq ft</span>)</label><input id="ar" data-k="ar" type="number" inputmode="decimal" min="0" value="2000"></div>
@@ -40,18 +39,18 @@
    </div>
    <div class="ded" data-on="main" hidden><h3 id="mwN">Stone walls</h3><p>Measure the main walls on one floor. The calculator repeats them for every floor.</p><div class="fields"><div class="full"><label for="wL">Total length (<span data-u="l">ft</span>)</label><input id="wL" data-k="wL" type="number" inputmode="decimal" min="0" value=""></div><div><label for="wH">Height of one floor (<span data-u="l">ft</span>)</label><input id="wH" data-k="wH" type="number" inputmode="decimal" min="0" value="10"></div><div><label for="wT">Thickness (<span data-u="t">inch</span>)</label><input id="wT" data-k="wT" type="number" inputmode="decimal" min="0" value="24"></div></div></div>
    <div class="ded"><h3>Stone for the site</h3><p>This is only for the boulders. Not sure? Leave it as it is.</p><div class="fields">
-    <div class="full"><label for="so">Stone packing under the ground floor</label><select id="so"><option value="0">No stone packing</option><option value="4">4 inch (100 mm)</option><option value="6" selected>6 inch (150 mm), usual</option><option value="9">9 inch (230 mm)</option><option value="12">12 inch (300 mm)</option></select></div>
+    <div class="full"><label for="so">Stone packing under the ground floor</label><select id="so"><option value="0">No stone packing</option><option value="4">4 inch (100 mm)</option><option value="6" selected>6 inch (150 mm), usual</option><option value="9">9 inch (230 mm)</option><option value="12">12 inch (300 mm)</option><option value="own">Enter my own thickness</option></select></div><div class="full" data-on="so" hidden><label for="sp">Thickness of the stone packing</label><div class="unit"><input id="sp" data-k="sp" type="number" inputmode="decimal" min="0" value=""><select id="su" aria-label="Unit"><option value="inch">inch</option><option value="mm">mm</option><option value="cm">cm</option><option value="ft">ft</option></select></div></div>
     <div class="full"><label for="rw">Stone retaining wall or boundary wall?</label><select id="rw"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
     <div class="full" data-on="rw" hidden><label for="sL">Total length (<span data-u="l">ft</span>)</label><input id="sL" data-k="sL" type="number" inputmode="decimal" min="0" value=""></div><div data-on="rw" hidden><label for="sH">Height (<span data-u="l">ft</span>)</label><input id="sH" data-k="sH" type="number" inputmode="decimal" min="0" value="6"></div><div data-on="rw" hidden><label for="sT">Average thickness (<span data-u="t">inch</span>)</label><input id="sT" data-k="sT" type="number" inputmode="decimal" min="0" value="24"></div>
    </div></div>
-   <div class="ded"><h3>Timber and wastage</h3><div class="fields">
-    <div class="full"><label for="tr">Traditional or structural timber?</label><select id="tr"><option value="no" selected>No, only doors and windows</option><option value="yes">Yes (rabsel, roof, frame)</option></select></div><div class="full" data-on="tr" hidden><label for="tt">Quantity of that timber (cft)</label><input id="tt" data-k="tt" type="number" inputmode="decimal" min="0" value=""></div>
-    <div><label for="en">Engineered timber (cft)</label><input id="en" data-k="en" type="number" inputmode="decimal" min="0" value=""></div><div><label for="ws">Wastage (%)</label><input id="ws" data-k="ws" type="number" inputmode="decimal" min="0" value="5"></div>
+   <div class="ded"><h3>Other timber work</h3><p>Doors and windows are already counted. Is there any other wood work?</p><div class="fields">
+    <div class="full"><label for="tr">Wooden rabsel, cornice, roof, floor or posts?</label><select id="tr"><option value="no" selected>No</option><option value="yes">Yes, I will enter how much</option></select></div><div class="full" data-on="tr" hidden><label for="tt">How much wood?</label><p class="kh">Nos × length × width × thickness, for all pieces together.</p><div class="unit"><input id="tt" data-k="tt" type="number" inputmode="decimal" min="0" value=""><select id="tu" aria-label="Unit"><option value="cft">cft</option><option value="m3">m³</option></select></div></div>
+    <div class="full"><label for="en">Engineered timber, if any</label><p class="kh">Factory-made wood, such as glulam, CLT, LVL or plywood.</p><div class="unit"><input id="en" data-k="en" type="number" inputmode="decimal" min="0" value=""><select id="eu" aria-label="Unit"><option value="cft">cft</option><option value="m3">m³</option></select></div></div><div class="full"><label for="ws">Wastage of all materials (%)</label><input id="ws" data-k="ws" type="number" inputmode="decimal" min="0" value="5"></div>
    </div></div>
-   <details><summary>Change the rates per sq ft</summary>
+   <details><summary>Material rates (optional)</summary><p class="kh">How much of each material is used for 1 sq ft of floor. The calculator fills these in for you. Change them only if you know the rates of your own project.</p>
     <div class="fields">
-     <div><label for="rC">Cement (bags)</label><input id="rC" data-k="rC" type="number" inputmode="decimal" min="0" value="0.4"></div><div><label for="rS">TMT bars (kg)</label><input id="rS" data-k="rS" type="number" inputmode="decimal" min="0" value="4"></div><div><label for="rN">Sand (cft)</label><input id="rN" data-k="rN" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rA">Aggregates (cft)</label><input id="rA" data-k="rA" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rP">Structural steel (kg)</label><input id="rP" data-k="rP" type="number" inputmode="decimal" min="0" value="0"></div><div><label for="rB">Walls (as number of bricks)</label><input id="rB" data-k="rB" type="number" inputmode="decimal" min="0" value="8"></div><div><label for="rT">Door and window timber (cft)</label><input id="rT" data-k="rT" type="number" inputmode="decimal" min="0" value="0.06"></div>
-     <div class="full"><button type="button" id="reR">Use the usual rates again</button></div>
+     <div><label for="rC">Cement, bags for 1 sq ft</label><input id="rC" data-k="rC" type="number" inputmode="decimal" min="0" value="0.4"></div><div><label for="rS">TMT bars, kg for 1 sq ft</label><input id="rS" data-k="rS" type="number" inputmode="decimal" min="0" value="4"></div><div><label for="rN">Sand, cft for 1 sq ft</label><input id="rN" data-k="rN" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rA">Aggregates, cft for 1 sq ft</label><input id="rA" data-k="rA" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rP">Structural steel, kg for 1 sq ft</label><input id="rP" data-k="rP" type="number" inputmode="decimal" min="0" value="0"></div><div><label for="rB">Walls, bricks for 1 sq ft</label><input id="rB" data-k="rB" type="number" inputmode="decimal" min="0" value="8"></div><div><label for="rT">Door and window timber, cft for 1 sq ft</label><input id="rT" data-k="rT" type="number" inputmode="decimal" min="0" value="0.06"></div>
+     <div class="full"><button type="button" id="reR">Go back to the usual rates</button></div>
     </div>
    </details>
   </div>
@@ -60,8 +59,8 @@
    <div class="big" id="bBig"></div>
    <ul class="rows" id="bRows"></ul>
    <p class="bwarn" id="bWarn" hidden></p><p class="note" id="bArea"></p>
-   <div class="actions"><button type="button" class="primary" id="bShare" hidden>Share Excel</button><button type="button" id="bSave">Save Excel</button></div>
-   <p class="note" id="bMsg" role="status">The Excel file has the formulas, so you can change it later.</p>
+   <div class="actions"><button type="button" class="primary" id="bShare" hidden>Share PDF report</button><button type="button" id="bSave">Save PDF</button></div>
+   <p class="note" id="bMsg" role="status"></p>
    <p class="note"><b>Rough estimate only.</b> Use it for early planning, not for ordering or a BoQ.</p>
   </div>
  </div>
@@ -103,10 +102,10 @@ Bricks = 2,000 × 8 = 16,000, plus 5% = 16,800</div>
 <h3>How are cft changed to mt?</h3>
 <p>One m³ of loose sand is taken as 1.6 mt, and one m³ of loose aggregates or boulders as 1.5 mt. Wet sand is heavier, so ask your supplier.</p>
 <h3>Can I use my own rates?</h3>
-<p>Yes, and it is the best way. Divide the quantities of a finished project by its built-up area, then enter them under Change the rates.</p>
+<p>Yes, and it is the best way. Divide the quantities of a finished project by its built-up area, then enter them under Material rates.</p>
 </div>
 </div></main>
 <footer><div class="wrap"><span>Druk Quantity Calculator · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
-<script src="../tools.js?v=6"></script><script src="../building.js?v=4"></script>
+<script src="../tools.js?v=6"></script><script src="../building.js?v=6"></script>
 </body>
 </html>

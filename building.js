@@ -17,7 +17,7 @@ const WALL={brick:['Bricks, 190 × 90 × 90 mm','Bricks',1,'nos',1],cbrick:['Cem
 const MASONRY=['brick','cbrick','solid','cseb'],own=k=>k==='stone'||k==='earth';
 const choices=k=>k==='load'?MASONRY:own(k)?['none',...Object.keys(WALL).filter(w=>w!=='none')]:Object.keys(WALL);
 const RID=['rC','rS','rN','rA','rB'],SAND=1.6,AGG=1.5,STONE=1.5; /* tonnes in one loose m³ */
-const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','so','rw','sL','sH','sT','rT','rP','en','ws',...RID];
+const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws',...RID];
 const list=(id,o,v)=>{$(id).innerHTML=o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$(id).value=v;if(!$(id).value)$(id).value=o[0][0]};
 const wallList=v=>list('wl',choices($('st').value).map(k=>[k,WALL[k][0]]),v);
 let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -27,7 +27,12 @@ const link=new URLSearchParams(location.hash.slice(1)),pick=(i,ok)=>{const v=lin
 pick('un',v=>/^(ft|m)$/.test(v));pick('ar',v=>/^\d{1,8}(\.\d{1,3})?$/.test(v));pick('fl',v=>/^([1-9]|10)$/.test(v));const newUse=pick('ty',v=>Object.hasOwn(USE,v));
 wallList(old.wl||'brick');
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(IN.map(i=>[i,$(i).value]))))}catch(e){}};
-let unit=$('un').value;
+/* change the numbers when feet become metres, or back */
+let unit=old.un||'ft';
+function toUnit(u,area){if(u===unit)return;const m=u==='m';[...(area?[['ar',SQFT,2]]:[]),['wL',FT,2],['wH',FT,2],['sL',FT,2],['sH',FT,2],['wT',25.4,0],['sT',25.4,0]].forEach(([i,k,d])=>{const v=parseFloat($(i).value);if(isFinite(v))$(i).value=+(m?v*k:v/k).toFixed(m?d:1)});unit=u}
+toUnit($('un').value,!link.get('ar'));
+const IN1={inch:0.0254,mm:0.001,cm:0.01,ft:0.3048}; /* metres in one unit */
+const cft=(id,u)=>val(id)*($(u).value==='m3'?1/CFT:1),pack=()=>$('so').value==='own'?val('sp')*IN1[$('su').value]:val('so')*0.0254;
 /* the usual rates for the three choices */
 function usual(){
  const L=LEVEL[USE[$('ty').value][1]],st=$('st').value,mas=WALL[$('wl').value][4];let [c,s,n,a,b]=L,p=0;
@@ -44,8 +49,8 @@ function usual(){
 const setRates=()=>usual().forEach((v,i)=>$([...RID,'rP'][i]).value=+v.toFixed(4));
 function calc(){
  const m=unit==='m',A=val('ar')*(m?1/SQFT:1),fl=Math.max(1,Math.round(val('fl'))||1),w=1+val('ws')/100,len=m?1:FT,thk=m?0.001:0.0254,kind=$('st').value,W=WALL[$('wl').value];
- const soling=A*SQFT/fl*val('so')*0.0254,main=own(kind)?val('wL')*val('wH')*len*len*val('wT')*thk*fl:0,extra=$('rw').value==='yes'?val('sL')*val('sH')*len*len*val('sT')*thk:0;
- const wall=extra+(kind==='stone'?main:0),earth=kind==='earth'?main:0,trad=$('tr').value==='yes'?val('tt'):0,stone=soling+wall*1.15; /* 1.15 m³ of stone for 1 m³ of wall */
+ const soling=A*SQFT/fl*pack(),main=own(kind)?val('wL')*val('wH')*len*len*val('wT')*thk*fl:0,extra=$('rw').value==='yes'?val('sL')*val('sH')*len*len*val('sT')*thk:0;
+ const wall=extra+(kind==='stone'?main:0),earth=kind==='earth'?main:0,trad=$('tr').value==='yes'?cft('tt','tu'):0,stone=soling+wall*1.15; /* 1.15 m³ of stone for 1 m³ of wall */
  const mor=wall*0.33*1.33,R=RID.map(val),pcs=W[3]==='nos'; /* dry mortar 1 : 6 in the stone walls */
  /* [key, name, rate, unit of the rate, factor to the final unit, added, final unit, decimals] */
  const L=[['sand','Sand',R[2],'cft',CFT*SAND,mor*6/7*SAND,'mt',1],['boulder','Boulders',0,'','',stone*STONE,'mt',1],['agg','Aggregates',R[3],'cft',CFT*AGG,0,'mt',1],['timber','Timber',val('rT'),'cft',1,trad,'cft',0],
@@ -54,7 +59,7 @@ function calc(){
  if(W[3]==='m²')L.push(['panel',W[1],R[4],'bricks',W[2],0,'m²',0]);
  if(earth)L.push(['earth','Soil for the walls (rammed)',0,'','',earth,'m³',1]);
  const q={};L.forEach(([k,,r,,f,add,,d])=>{const x=(A*r*(f||0)+add)*w;q[k]=k==='brick'?Math.ceil(+x.toFixed(6)):+(Math.round((x+1e-9)*10**d)/10**d).toFixed(d)});
- return {A,fl,w,L,q,eng:val('en'),soling,wall,main,extra,kind,trad,wallName:W[1],use:USE[$('ty').value][0]};
+ return {A,fl,w,L,q,eng:cft('en','eu'),soling,wall,main,extra,kind,trad,wallName:W[1],use:USE[$('ty').value][0]};
 }
 function show(){
  const c=calc(),q=c.q;
@@ -62,70 +67,78 @@ function show(){
  const row=(a,b,s='')=>`<li><span>${a}</span><b>${b}${s?` <span class="sub">(${s})</span>`:''}</b></li>`,nm=k=>c.L.find(l=>l[0]===k)[1];
  $('bRows').innerHTML=row('Cement in bags',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags')+row('Sand',fmt(q.sand,1)+' mt',fmt(q.sand/SAND/CFT)+' cft')+row('Aggregates',fmt(q.agg,1)+' mt',fmt(q.agg/AGG/CFT)+' cft')+row('Boulders',fmt(q.boulder,1)+' mt',fmt(q.boulder/STONE/CFT)+' cft')
   +row('TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt')+('frame' in q?row('Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':''):'')+(q.brick||!('panel' in q||own(c.kind))?row(nm('brick'),fmt(q.brick)+' nos'):'')+('panel' in q?row(nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft'):'')+('earth' in q?row('Soil for the walls',fmt(q.earth,1)+' m³'):'')
-  +row('Timber',fmt(q.timber)+' cft')+row('Engineered timber',c.eng?fmt(c.eng)+' cft':'Not entered');
- const k=c.kind,miss=[];
- if(own(k)&&!c.main)miss.push('Enter the length of the main walls.');
- if($('rw').value==='yes'&&!c.extra)miss.push('Enter the length of the stone retaining or boundary wall.');
- if($('tr').value==='yes'&&!c.trad)miss.push('Enter the traditional timber. Now only door and window timber is counted.');
- if(k==='timber'&&!c.trad)miss.push('Enter the timber of the frame under Traditional or structural timber.');
- if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and enter it under Change the rates.');
- if((k==='load'||own(k))&&c.fl>2)miss.push('Load-bearing walls are normally used only up to 2 floors. Ask a structural engineer.');
- if(k==='peb'&&c.fl>1)miss.push('The PEB steel weight is for one floor. More floors need more steel, so ask the supplier.');
- if($('ty').value==='temple')miss.push('Thick walls, statue bases and chortens need much more than these rates.');
+  +row('Timber',fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³')+(c.eng?row('Engineered timber',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³'):'');
+ const miss=notes(c);
  $('bWarn').hidden=!miss.length;$('bWarn').textContent=miss.join(' ');
  $('bArea').textContent=`For ${fmt(c.A)} sq ft (${fmt(c.A*SQFT)} m²), with ${val('ws')}% wastage`;
 }
-/* ---- a small Excel file with formulas, made in the browser ---- */
-const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
-function zip(files){
- const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0}),enc=new TextEncoder(),out=[],dir=[];let off=0;
- const n2=v=>[v&255,v>>8&255],n4=v=>[v&255,v>>>8&255,v>>>16&255,v>>>24&255];
- for(const [name,text] of files){const nm=enc.encode(name),d=enc.encode(text);let c=~0;for(const b of d)c=T[(c^b)&255]^(c>>>8);c=~c>>>0;
-  const h=[...n2(20),...n2(0),...n2(0),...n2(0),...n2(0x5921),...n4(c),...n4(d.length),...n4(d.length),...n2(nm.length),...n2(0)];
-  out.push(new Uint8Array([80,75,3,4,...h]),nm,d);dir.push(new Uint8Array([80,75,1,2,...n2(20),...h,...n2(0),...n2(0),...n2(0),...n4(0),...n4(off)]),nm);off+=30+nm.length+d.length}
- const size=dir.reduce((a,b)=>a+b.length,0);
- return [...out,...dir,new Uint8Array([80,75,5,6,0,0,0,0,...n2(files.length),...n2(files.length),...n4(size),...n4(off),0,0])];
+/* things that are missing or need care */
+function notes(c){
+ const k=c.kind,miss=[];
+ if(own(k)&&!c.main)miss.push('Enter the length of the main walls.');
+ if($('rw').value==='yes'&&!c.extra)miss.push('Enter the length of the stone retaining or boundary wall.');
+ if($('tr').value==='yes'&&!c.trad)miss.push('Enter how much other timber there is. Now only doors and windows are counted.');
+ if($('so').value==='own'&&!val('sp'))miss.push('Enter the thickness of the stone packing.');
+ if(k==='timber'&&!c.trad)miss.push('Enter the timber of the frame under Other timber work.');
+ if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and enter it under Material rates.');
+ if((k==='load'||own(k))&&c.fl>2)miss.push('Load-bearing walls are normally used only up to 2 floors. Ask a structural engineer.');
+ if(k==='peb'&&c.fl>1)miss.push('The PEB steel weight is for one floor. More floors need more steel, so ask the supplier.');
+ if($('ty').value==='temple')miss.push('Thick walls, statue bases and chortens need much more than these rates.');
+ return miss;
 }
-function excel(){
- const c=calc(),q=c.q,name=$('nm').value.trim()||'Building';
- const S=(r,t,s=0)=>`<c r="${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(t)}</t></is></c>`,N=(r,v,s=0)=>`<c r="${r}" s="${s}"><v>${v}</v></c>`,F=(r,f,v,s=0)=>`<c r="${r}" s="${s}"><f>${X(f)}</f><v>${v}</v></c>`;
- const row=(n,cells,h)=>`<row r="${n}"${h?` ht="${h}" customHeight="1"`:''}>${cells.join('')}</row>`,sheet=(cols,rows,extra='',land='')=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${extra}<pageSetup paperSize="9" orientation="${land||'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
- const first=10,at=Object.fromEntries(c.L.map((l,i)=>[l[0],first+i]));
- const EX={boulder:'($B$3*0.09290304/$B$5*$B$6*0.0254+$B$7*1.15)*1.5',sand:'$B$7*0.33*1.33*6/7*1.6',cement:'$B$7*0.33*1.33/7/0.0347*0.05'};
- const calcRows=[row(1,[S('A1','How the quantities were calculated',1)]),row(3,[S('A3','Built-up area, all floors (sq ft)'),N('B3',+c.A.toFixed(2),4)]),row(4,[S('A4','Wastage (%)'),N('B4',val('ws'),4)]),row(5,[S('A5','Number of floors'),N('B5',c.fl,4)]),row(6,[S('A6','Stone packing under ground floor (inch)'),N('B6',val('so'),4)]),row(7,[S('A7','Stone walls, all (m³)'),N('B7',+c.wall.toFixed(6),4)]),
-  row(9,['Material','Rate per sq ft','Unit of rate','Multiply by','Added separately','Quantity','Unit'].map((t,i)=>S('ABCDEFG'[i]+9,t,2)),32),
-  ...c.L.map(([k,n,r,u,f,add,fu,d],i)=>{const y=first+i,core=`($B$3*B${y}*D${y}+E${y})*(1+$B$4/100)`;return row(y,[S('A'+y,n,3),N('B'+y,r,5),S('C'+y,u,3),N('D'+y,f||0,6),EX[k]?F('E'+y,EX[k],+add.toFixed(6),6):N('E'+y,+add.toFixed(6),k==='timber'||k==='earth'?5:6),F('F'+y,k==='brick'?`ROUNDUP(ROUND(${core},6),0)`:`ROUND(${core},${d})`,q[k],d?7:8),S('G'+y,fu,3)])}),
-  row(first+c.L.length+1,[S('A'+(first+c.L.length+1),'Yellow cells can be changed. The Materials sheet follows them.')]),row(first+c.L.length+2,[S('A'+(first+c.L.length+2),`Loose weights used: sand 1.6 t, aggregates 1.5 t and boulders 1.5 t for each m³. One cement bag is 50 kg.`)]),
-  row(first+c.L.length+3,[S('A'+(first+c.L.length+3),'Walls are counted as bricks of 190 × 90 × 90 mm first. One brick covers 0.01 m² of wall face.')]),row(first+c.L.length+4,[S('A'+(first+c.L.length+4),'Rough estimate for early planning only. Take the final quantities from the drawings, bar schedule and BoQ.')])];
- const H=['Sl. No','Project Name','Sand (mt)','Boulders (mt)','Aggregates (mt)','Timber (cft)','Engineered Timber (cft)','Cement (mt)','TMT Bars(kg)','Bricks & Concrete Blocks','Any other materials (Please specify)'],K='ABCDEFGHIJK',G=(col,k,s)=>F(col+4,`Calculation!F${at[k]}`,q[k],s);
- const OTHER=c.L.filter(l=>['frame','panel','earth'].includes(l[0])&&q[l[0]]).map(l=>[l[0],l[1],l[6],l[7]]);
- const main=[row(1,[S('A1','Construction materials requirement estimate',1)]),row(3,H.map((h,i)=>S(K[i]+3,h,2)),48),
-  row(4,[N('A4',1,8),S('B4',name,3),G('C','sand',7),G('D','boulder',7),G('E','agg',7),G('F','timber',8),c.eng?N('G4',c.eng,8):S('G4','To be ascertained later',3),G('H','cement',7),G('I','steel',8),G('J','brick',8),OTHER.length?F('K4',OTHER.map(([k,n,u,d])=>`"${n}: "&TEXT(Calculation!F${at[k]},"${d?'#,##0.0':'#,##0'}")&" ${u}"`).join('&"; "&'),X(OTHER.map(([k,n,u,d])=>`${n}: ${q[k].toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})} ${u}`).join('; ')),3).replace('<c ','<c t="str" '):S('K4','',3)],OTHER.length?64:34),
-  row(6,[S('A6',`Rough estimate from a built-up area of ${fmt(c.A)} sq ft (${fmt(c.A*SQFT)} m²), ${c.fl} floor${c.fl>1?'s':''}. Use: ${c.use}. Structure: ${STR[c.kind]}.${c.wallName?` Walls: ${c.wallName}.`:''} Final quantities must come from the drawings and BoQ.`)])];
- const bd='<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border>',xf=(n,f,fi,b,al)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" ${al}/></xf>`;
- const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1DFD9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF6CC"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">${xf(0,0,0,0,'')}${xf(0,1,0,0,'')}${xf(0,2,2,1,'horizontal="center" wrapText="1"')}${xf(0,0,0,1,'wrapText="1"')}${xf(4,0,3,1,'')}${xf(2,0,3,1,'')}${xf(0,0,0,1,'')}${xf(164,0,0,1,'')}${xf(3,0,0,1,'')}</cellXfs></styleSheet>`;
- const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',pk='http://schemas.openxmlformats.org/package/2006/',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
- const parts=zip([['[Content_Types].xml',`${hd}<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${ct}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="${ct}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}styles+xml"/></Types>`],
-  ['_rels/.rels',`${hd}<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-  ['xl/workbook.xml',`${hd}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${rel}"><sheets><sheet name="Materials" sheetId="1" r:id="rId1"/><sheet name="Calculation" sheetId="2" r:id="rId2"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
-  ['xl/_rels/workbook.xml.rels',`${hd}<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
-  ['xl/worksheets/sheet1.xml',sheet([7,32,12,13,14,12,16,12,13,16,22],main,'','landscape')],['xl/worksheets/sheet2.xml',sheet([34,14,12,13,16,14,9],calcRows)],['xl/styles.xml',styles]]);
- const nm=name.replace(/[\\/:*?"<>|#%&']+/g,' ').trim().replace(/\s+/g,'-').slice(0,50);
- return new File(parts,`Material-estimate-${nm}.xlsx`,{type:ct+'sheet'});
+/* ---- the PDF report: pages are drawn on a canvas, so every language works ---- */
+function report(){
+ const W=595,H=842,M=40,X=W-M,Z=2.5,cv=document.createElement('canvas');cv.width=Math.round(W*Z);cv.height=Math.round(H*Z);
+ const g=cv.getContext('2d'),pages=[],RED='#9e3b26',INK='#1d1815',MUTE='#6a5f58',SOFT='#f3f0ed',LINE='#ddd5cf';let y=0;
+ const T=(t,x,yy,z,w,c,al='left')=>{g.font=`${w} ${z}px Archivo, system-ui, sans-serif`;g.fillStyle=c;g.textAlign=al;g.fillText(t,x,yy);g.textAlign='left'};
+ const wrap=(t,max,z,w)=>{g.font=`${w} ${z}px Archivo, system-ui, sans-serif`;const out=[];let l='';String(t).split(/\s+/).forEach(a=>{while(g.measureText(a).width>max){let n=a.length;while(n>1&&g.measureText(a.slice(0,n)).width>max)n--;if(l){out.push(l);l=''}out.push(a.slice(0,n));a=a.slice(n)}const q=l?l+' '+a:a;if(g.measureText(q).width>max){out.push(l);l=a}else l=q});if(l)out.push(l);return out};
+ const start=()=>{g.setTransform(Z,0,0,Z,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);y=M+6},finish=()=>pages.push(g.getImageData(0,0,cv.width,cv.height)),need=h=>{if(y+h>H-50){finish();start()}};
+ const head=t=>{need(70);y+=16;T(t,M,y+10,14,800,INK);y+=22},rule=()=>{g.fillStyle=LINE;g.fillRect(M,y,X-M,.7)};
+ const c=calc(),q=c.q,now=new Date(),pick=i=>$(i).selectedOptions[0].textContent,len=unit==='m'?'m':'ft',thk=unit==='m'?'mm':'inch';
+ start();g.fillStyle=RED;g.fillRect(0,0,W,84);T('Building Material Estimate',M,40,24,800,'#fff');T(now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),M,62,11.5,400,'#fff');y=100;
+ const info=[['Project',$('nm').value.trim()||'Not written'],['Built-up area',`${fmt(c.A*SQFT)} m² (${fmt(c.A)} sq ft), all floors`],['Floors',String(c.fl)],['Use',c.use],['Structure',pick('st')],[own(c.kind)?'Inside walls':'Walls',pick('wl')]];
+ if(own(c.kind))info.push([c.kind==='earth'?'Rammed earth walls':'Main stone walls',`${val('wL')} ${len} long on each floor, ${val('wH')} ${len} high, ${val('wT')} ${thk} thick`]);
+ info.push(['Stone packing',pack()?($('so').value==='own'?`${val('sp')} ${pick('su')}`:`${val('so')} inch (${Math.round(val('so')*2.54)*10} mm)`)+' under the ground floor':'None']);
+ if(c.extra)info.push(['Retaining or boundary wall',`Stone, ${val('sL')} ${len} long, ${val('sH')} ${len} high, ${val('sT')} ${thk} thick`]);
+ info.push(['Wastage',val('ws')+'%, included']);
+ info.forEach(([a,b])=>{const l=wrap(b,X-M-160,11.5,700);need(l.length*15+4);T(a,M,y+10,11.5,400,MUTE);l.forEach((t,n)=>T(t,M+160,y+10+n*15,11.5,700,INK));y+=l.length*15+4});
+ head('Materials needed');g.fillStyle=SOFT;g.fillRect(M,y,X-M,24);T('Material',M+8,y+16,10.5,700,INK);T('Quantity',M+350,y+16,10.5,700,INK,'right');T('Same in other units',X-8,y+16,10.5,700,INK,'right');y+=24;
+ const nm=k=>c.L.find(l=>l[0]===k)[1],m3=(t,d)=>`${fmt(t/d/CFT)} cft`,R=[['Cement',fmt(q.cement,1)+' mt',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags of 50 kg'],['Sand',fmt(q.sand,1)+' mt',m3(q.sand,SAND)],['Aggregates',fmt(q.agg,1)+' mt',m3(q.agg,AGG)],['Boulders',fmt(q.boulder,1)+' mt',m3(q.boulder,STONE)],['TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt']];
+ if('frame' in q)R.push(['Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':'']);
+ if(q.brick)R.push([nm('brick'),fmt(q.brick)+' nos','']);if('panel' in q)R.push([nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft']);if('earth' in q)R.push(['Soil for the walls (rammed)',fmt(q.earth,1)+' m³',fmt(q.earth/CFT)+' cft']);
+ R.push([c.trad?'Timber':'Timber (doors and windows only)',fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³']);if(c.eng)R.push(['Engineered timber (as entered)',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³']);
+ R.forEach(([a,b,d])=>{need(26);T(a,M+8,y+17,12,400,INK);T(b,M+350,y+17,12.5,800,INK,'right');T(d,X-8,y+17,11,400,MUTE,'right');y+=25;rule()});
+ const miss=notes(c);if(miss.length){head('Please check');miss.forEach(t=>{const l=wrap(t,X-M-14,11,400);need(l.length*15+4);T('•',M,y+10,11,800,RED);l.forEach((a,n)=>T(a,M+14,y+10+n*15,11,400,INK));y+=l.length*15+4})}
+ y+=12;const end=wrap('This is a rough estimate for early planning. Do not order from it. The final quantities must come from the drawings, the bar bending schedule and the BoQ.',X-M-24,11,700);need(end.length*15+20);g.fillStyle=SOFT;g.fillRect(M,y,X-M,end.length*15+18);g.fillStyle=RED;g.fillRect(M,y,4,end.length*15+18);end.forEach((t,n)=>T(t,M+16,y+20+n*15,11,700,INK));y+=end.length*15+18;
+ const rt=[['Cement',val('rC')+' bag'],['TMT bars',val('rS')+' kg'],['Sand',val('rN')+' cft'],['Aggregates',val('rA')+' cft'],...(val('rP')?[['Structural steel',val('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',val('rB')+' nos']]:[]),['Door and window timber',val('rT')+' cft']],cw=(X-M-20)/2;
+ need(44+Math.ceil(rt.length/2)*18);head('Rates used, for each sq ft of built-up area');
+ for(let i=0;i<rt.length;i+=2){need(18);[0,1].forEach(n=>{const v=rt[i+n];if(v){const x=M+n*(cw+20);T(v[0],x,y+11,10.5,400,MUTE);T(v[1],x+cw,y+11,10.5,700,INK,'right')}});y+=18}
+ finish();
+ const enc=new TextEncoder(),ps=[],off=[];let L=0;const put=a=>{const u=typeof a==='string'?enc.encode(a):a;ps.push(u);L+=u.length},obj=(n,f)=>{off[n]=L;put(n+' 0 obj\n');f();put('\nendobj\n')};
+ put('%PDF-1.4\n');obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put(`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((p,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ pages.forEach((p,i)=>{g.setTransform(1,0,0,1,0,0);g.putImageData(p,0,0);g.setTransform(Z,0,0,Z,0,0);T('Made with Druk Quantity Calculator',M,H-24,9,400,MUTE);T(`Page ${i+1} of ${pages.length}`,X,H-24,9,400,MUTE,'right');
+  const jpg=Uint8Array.from(atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),a=>a.charCodeAt(0)),n=3+i*3,k=`q ${W} 0 0 ${H} 0 0 cm /P Do Q`;
+  obj(n,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</P ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`));obj(n+1,()=>put(`<</Length ${k.length}>>stream\n${k}\nendstream`));
+  obj(n+2,()=>{put(`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>stream\n`);put(jpg);put('\nendstream')})});
+ const x=L;put(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);cv.width=cv.height=0;
+ const f=$('nm').value.replace(/[\\/:*?"<>|#%&',;()]+/g,' ').trim().replace(/\s+/g,'-').slice(0,50);
+ return new File(ps,`Material-estimate${f?'-'+f:''}.pdf`,{type:'application/pdf'});
 }
 /* ---- inputs ---- */
-const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='yes'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
+const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='yes',so:$('so').value==='own'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
  $('wlN').textContent=own(k)?'Inside walls':'Walls';$('mwN').textContent=k==='earth'?'Rammed earth walls':'Stone walls'};
 $('st').addEventListener('input',()=>{const k=$('st').value;wallList(own(k)?'none':k==='peb'?'panel':k==='lgsf'?'board':k==='timber'?'wood':'brick');if(k==='timber')$('tr').value='yes';setRates();parts()});
-$('ty').addEventListener('input',setRates);$('wl').addEventListener('input',setRates);['rw','tr'].forEach(i=>$(i).addEventListener('input',parts));
+$('ty').addEventListener('input',setRates);$('wl').addEventListener('input',setRates);['rw','tr','so'].forEach(i=>$(i).addEventListener('input',parts));
 $('reR').addEventListener('click',()=>{setRates();$('rT').value=0.06;save();show()});
-$('un').addEventListener('input',()=>{const m=$('un').value==='m';[['ar',SQFT,2],['wL',FT,2],['wH',FT,2],['sL',FT,2],['sH',FT,2],['wT',25.4,0],['sT',25.4,0]].forEach(([i,k,d])=>{const v=parseFloat($(i).value);if(isFinite(v))$(i).value=+(m?v*k:v/k).toFixed(m?d:1)});unit=$('un').value;labels()});
+$('un').addEventListener('input',()=>{toUnit($('un').value,true);labels()});
+/* a new unit keeps the same quantity */
+[['tt','tu',{cft:1,m3:1/CFT}],['en','eu',{cft:1,m3:1/CFT}],['sp','su',IN1]].forEach(([i,u,k])=>{let last=$(u).value;$(u).addEventListener('input',()=>{const v=parseFloat($(i).value);if(isFinite(v))$(i).value=+(v*k[last]/k[$(u).value]).toPrecision(6);last=$(u).value})});
 const labels=()=>{const m=unit==='m',t={a:m?'m²':'sq ft',l:m?'m':'ft',t:m?'mm':'inch'};document.querySelectorAll('[data-u]').forEach(e=>e.textContent=t[e.dataset.u])};
 IN.forEach(i=>$(i).addEventListener('input',()=>{save();show()}));
 const ok=()=>{if(val('ar'))return true;$('bMsg').textContent='Enter the built-up area first.';return false};
-const can=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[excel()]})}catch(e){return false}})();
+const can=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['a'],'a.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
 $('bShare').hidden=!can;if(!can)$('bSave').className='primary';
-$('bShare').addEventListener('click',()=>{if(ok())navigator.share({files:[excel()]}).catch(e=>{if(e.name!=='AbortError')$('bMsg').textContent='Sharing did not work. Press Save Excel, then send the file.'})});
-$('bSave').addEventListener('click',()=>{if(!ok())return;const f=excel(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('bMsg').textContent='Excel saved: '+f.name});
+$('bShare').addEventListener('click',()=>{if(ok())navigator.share({files:[report()]}).catch(e=>{if(e.name!=='AbortError')$('bMsg').textContent='Sharing did not work. Press Save PDF, then send the file.'})});
+$('bSave').addEventListener('click',()=>{if(!ok())return;const f=report(),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('bMsg').textContent='PDF saved: '+f.name});
 if(newUse||!old.rC)setRates();labels();parts();show();
 }
