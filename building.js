@@ -108,15 +108,18 @@ function report(){
  if(c.extra)info.push(['Retaining or boundary wall',`Stone, ${val('sL')} ${len} long, ${val('sH')} ${len} high, ${val('sT')} ${thk} thick`]);
  info.push(['Wastage',val('ws')+'%, included']);
  info.forEach(([a,b])=>{const l=wrap(b,X-M-160,11.5,700);need(l.length*15+4);T(a,M,y+10,11.5,400,MUTE);l.forEach((t,n)=>T(t,M+160,y+10+n*15,11.5,700,INK));y+=l.length*15+4});
- head('Materials needed');g.fillStyle=SOFT;g.fillRect(M,y,X-M,24);T('Material',M+8,y+16,10.5,700,INK);T('Quantity',M+350,y+16,10.5,700,INK,'right');T('Same in other units',X-8,y+16,10.5,700,INK,'right');y+=24;
- const nm=k=>c.L.find(l=>l[0]===k)[1],R=[['Cement',fmt(q.cement,1)+' mt',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags of 50 kg'],['Sand',...loose(q.sand,SAND)],['Aggregates',...loose(q.agg,AGG)],['Boulders',...loose(q.boulder,STONE)],['TMT bars',fmt(q.steel)+' kg',fmt(q.steel/1000,1)+' mt']];
- if('frame' in q)R.push(['Structural steel',q.frame?fmt(q.frame)+' kg':'Not entered',q.frame?fmt(q.frame/1000,1)+' mt':'']);
- if(q.brick)R.push([nm('brick'),fmt(q.brick)+' nos','']);if('panel' in q)R.push([nm('panel'),fmt(q.panel)+' m²',fmt(q.panel/SQFT)+' sq ft']);if('earth' in q)R.push(['Soil for the walls (rammed)',fmt(q.earth,1)+' m³',fmt(q.earth/CFT)+' cft']);
- R.push([`Timber (${WOOD[$('tr').value][3]})`,fmt(q.timber)+' cft',fmt(q.timber*CFT,1)+' m³']);R.push(c.eng?['Engineered timber',fmt(c.eng)+' cft',fmt(c.eng*CFT,1)+' m³']:['Engineered timber','To be decided','']);
- R.forEach(([a,b,d])=>{need(26);T(a,M+8,y+17,a.length>38?9.5:12,400,INK);T(b,M+350,y+17,12.5,800,INK,'right');T(d,X-8,y+17,11,400,MUTE,'right');y+=25;rule()});
+ const COL=[M+252,M+332,M+415,X-8],bar=()=>{g.fillStyle=SOFT;g.fillRect(M,y,X-M,24);T('Material',M+8,y+16,10.5,700,INK);['Weight (mt)','Volume (m³)','Volume (cft)','panel' in q?'Number or area':'Number'].forEach((t,n)=>T(t,COL[n],y+16,10.5,700,INK,'right'));y+=24};
+ head('Materials needed');bar();
+ /* one row: name, weight in mt, volume in m³, volume in cft, number */
+ const nm=k=>c.L.find(l=>l[0]===k)[1],bulk=(a,t,d)=>[a,fmt(t,1),fmt(t/d,1),fmt(t/d/CFT),''],wood1=(a,v)=>[a,'',fmt(v*CFT,1),fmt(v),''],kg=(a,v)=>[a,fmt(v/1000,3),'','',''];
+ const R=[['Cement',fmt(q.cement,1),'','',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags'],bulk('Sand',q.sand,SAND),bulk('Aggregates',q.agg,AGG),bulk('Boulders',q.boulder,STONE),kg('TMT bars',q.steel)];
+ if('frame' in q)R.push(q.frame?kg('Structural steel',q.frame):['Structural steel','','','','Not entered']);
+ if(q.brick)R.push([nm('brick'),'','','',fmt(q.brick)+' nos']);if('panel' in q)R.push([nm('panel'),'','','',fmt(q.panel)+' m²']);if('earth' in q)R.push(['Soil for the walls (rammed)','',fmt(q.earth,1),fmt(q.earth/CFT),'']);
+ R.push(wood1(`Timber (${WOOD[$('tr').value][3]})`,q.timber));R.push(c.eng?wood1('Engineered timber',c.eng):['Engineered timber','','','','To be decided']);
+ R.forEach(([a,...v])=>{const l=wrap(a,178,11.5,400),h=l.length*14+11;if(y+h>H-50){finish();start();bar()}l.forEach((t,n)=>T(t,M+8,y+17+n*14,11.5,400,INK));v.forEach((t,n)=>T(t||'–',COL[n],y+17,11.5,t?700:400,t?INK:MUTE,'right'));y+=h;rule()});
  const miss=notes(c);if(miss.length){head('Please check');miss.forEach(t=>{const l=wrap(t,X-M-14,11,400);need(l.length*15+4);T('•',M,y+10,11,800,RED);l.forEach((a,n)=>T(a,M+14,y+10+n*15,11,400,INK));y+=l.length*15+4})}
  y+=12;const end=wrap('This is a rough estimate for early planning. Do not order from it. The final quantities must come from the drawings, the bar bending schedule and the BoQ.',X-M-24,11,700);need(end.length*15+20);g.fillStyle=SOFT;g.fillRect(M,y,X-M,end.length*15+18);g.fillStyle=RED;g.fillRect(M,y,4,end.length*15+18);end.forEach((t,n)=>T(t,M+16,y+20+n*15,11,700,INK));y+=end.length*15+18;
- const rt=[['Cement',val('rC')+' bag'],['TMT bars',val('rS')+' kg'],['Sand',val('rN')+' cft'],['Aggregates',val('rA')+' cft'],...(val('rP')?[['Structural steel',val('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',val('rB')+' nos']]:[]),['Door and window timber',val('rT')+' cft']],cw=(X-M-20)/2;
+ const r3=i=>+val(i).toFixed(3),rt=[['Cement',r3('rC')+' bag'],['TMT bars',r3('rS')+' kg'],['Sand',r3('rN')+' cft'],['Aggregates',r3('rA')+' cft'],...(val('rP')?[['Structural steel',r3('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',r3('rB')+' nos']]:[]),['Door and window timber',r3('rT')+' cft']],cw=(X-M-20)/2;
  need(44+Math.ceil(rt.length/2)*18);head('Material needed for 1 sq ft of built-up area');
  for(let i=0;i<rt.length;i+=2){need(18);[0,1].forEach(n=>{const v=rt[i+n];if(v){const x=M+n*(cw+20);T(v[0],x,y+11,10.5,400,MUTE);T(v[1],x+cw,y+11,10.5,700,INK,'right')}});y+=18}
  finish();
