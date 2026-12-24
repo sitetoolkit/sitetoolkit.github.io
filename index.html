@@ -121,7 +121,10 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .kp em{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--brick);color:#fff;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
 .km{display:flex;flex-wrap:wrap;gap:6px}.km button{min-width:62px;padding:8px 12px;font-size:15px}
 .km [data-m=ok][aria-pressed=true]{background:#1f6b3a;border-color:#1f6b3a;color:#fff}.km [data-m=fix][aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}.km [data-m=na][aria-pressed=true]{background:#5c534d;border-color:#5c534d;color:#fff}
-.km .kdel{margin-left:auto;border:0;background:transparent;color:var(--mute)}.kp input{margin-top:8px}
+.km .kdel{margin-left:auto;border:0;background:transparent;color:var(--mute)}.km>span{align-self:center;margin-right:4px;font-size:15px}
+.kr{margin-top:10px;padding:12px;border-radius:10px;background:var(--bg)}.kr label{display:block;margin:0 0 10px}.kr input,.kr textarea{margin-top:4px;background:var(--card)}
+.kr{position:relative}.kr .kdel{position:absolute;top:2px;right:2px;font-size:14px}.kr textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:16px;resize:vertical;field-sizing:content}
+.kr [data-f=yes][aria-pressed=true]{background:#1f6b3a;border-color:#1f6b3a;color:#fff}.kr [data-f=no][aria-pressed=true]{background:var(--brick);border-color:var(--brick);color:#fff}.kadd{margin-top:8px;min-height:44px;padding:8px 14px;font-size:15px}
 .kstop,.kfixl{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--card)}.kstop{background:var(--brick);color:#fff}
 .kstop ul,.kfixl ul{margin:6px 0 0;padding-left:1.2em}.kstop li,.kfixl li{margin:4px 0}
 #p-checklist .note a{color:inherit;font-weight:700}
@@ -355,7 +358,7 @@ footer b{color:var(--ink)}
  <div class="grid">
   <div>
    <h2>Site safety checklist</h2>
-   <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write what to do.</p>
+   <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write the name and what to do.</p>
    <div class="fields">
     <div><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
     <div><label for="kBy">Checked by</label><input id="kBy" data-k="by" autocomplete="name" placeholder="Your name"></div>
@@ -688,18 +691,19 @@ fillUnits(true);
 
 /* checklist */
 /* [key, title, points]; a point is [question, what is wrong when the answer is no, explanation]. "!" = stop work when the answer is no. Add new points at the end of a list, so saved marks stay correct */
+/* marks before a question: ! danger, @ about people, so names are asked, ~ true for every site, so there is no "Not here" */
 const GROUPS=[
  ["people","People and safety gear",[
-  ["Did you talk about safety with the workers today?", "No safety talk was held today.", "A 5-minute talk before work: what is dangerous today and how to stay safe."],
-  ["Do new workers know the dangers, the way out and where the first-aid box is?", "New workers have not been shown the dangers, the way out and the first-aid box."],
-  ["Is everyone wearing a helmet and safety boots, visitors too?", "Some people have no helmet or safety boots."],
-  ["Do workers use gloves, goggles, masks and ear protection where needed?", "Workers do not have or do not use gloves, goggles, masks or ear protection.", "Goggles for cutting and grinding, a mask for dust, ear protection for loud machines."],
-  ["Do people near vehicles and machines wear bright vests?", "People near vehicles and machines have no bright vests."],
-  ["!Is everyone fit to work: not drunk, not sick, not very tired?", "Someone is working while drunk, sick or very tired."],
-  ["!Are children and outsiders kept out of the work area?", "Children or outsiders are in the work area."]]],
+  ["~Did you talk about safety with the workers today?", "No safety talk was held today.", "A 5-minute talk before work: what is dangerous today and how to stay safe."],
+  ["@Do new workers know the dangers, the way out and where the first-aid box is?", "New workers have not been shown the dangers, the way out and the first-aid box."],
+  ["~@Is everyone wearing a helmet and safety boots, visitors too?", "Some people have no helmet or safety boots."],
+  ["@Do workers use gloves, goggles, masks and ear protection where needed?", "Workers do not have or do not use gloves, goggles, masks or ear protection.", "Goggles for cutting and grinding, a mask for dust, ear protection for loud machines."],
+  ["@Do people near vehicles and machines wear bright vests?", "People near vehicles and machines have no bright vests."],
+  ["~@!Is everyone fit to work: not drunk, not sick, not very tired?", "Someone is working while drunk, sick or very tired."],
+  ["~!Are children and outsiders kept out of the work area?", "Children or outsiders are in the work area."]]],
  ["height","Working at height",[
   ["!If someone could fall 2 m or more, is there a railing or a safety harness?", "People could fall 2 m or more without a railing or harness.", "2 m is about as high as a door. A harness is a safety belt for the whole body."],
-  ["!Is every harness tied to something strong?", "A harness is not tied to a strong point.", "For example a column or a fixed steel beam, not a loose pipe or bamboo."],
+  ["@!Is every harness tied to something strong?", "A harness is not tied to a strong point.", "For example a column or a fixed steel beam, not a loose pipe or bamboo."],
   ["!Are floor holes, lift openings and open stairs covered or railed?", "Floor holes, lift openings or stairs are open."],
   ["!Do slab and roof edges have railings?", "Slab or roof edges have no railing."],
   ["Are tools and materials kept away from edges?", "Loose tools or materials are near an edge and could fall."],
@@ -710,7 +714,7 @@ const GROUPS=[
   ["!Is the scaffold tied to the building and braced?", "The scaffold is not tied to the building or not braced.", "Braces are the slanting pipes that stop it from leaning."],
   ["!Are the platforms full of boards that cannot slip?", "Platforms have gaps or loose boards."],
   ["!Do platforms have railings and toe boards?", "Platforms have no railing or toe board.", "A toe board is a low board at the edge. It stops tools from falling."],
-  ["Do workers go up by ladder or stairs, not by climbing the frame?", "Workers climb the scaffold frame."],
+  ["@Do workers go up by ladder or stairs, not by climbing the frame?", "Workers climb the scaffold frame."],
   ["Is the platform free from too many bricks and materials?", "Too much material is on the scaffold."],
   ["Was the scaffold checked today?", "The scaffold was not checked today.", "Check it again after a storm or any change."],
   ["Are ladders tied, at a safe slope, and 1 m higher than the floor they reach?", "A ladder is loose, at a wrong slope or too short.", "Safe slope: for every 4 m up, the foot is 1 m out from the wall."],
@@ -730,7 +734,7 @@ const GROUPS=[
   ["!Does the engineer say when props can be removed?", "Props are removed without asking the engineer."],
   ["Are sharp steel bar ends covered or bent?", "Sharp steel bar ends are open. Someone could fall on them."],
   ["Are nails removed from old timber?", "Old timber still has nails."],
-  ["Do workers wear boots and gloves with wet concrete?", "Workers touch wet concrete without boots or gloves.", "Wet cement burns the skin."]]],
+  ["@Do workers wear boots and gloves with wet concrete?", "Workers touch wet concrete without boots or gloves.", "Wet cement burns the skin."]]],
  ["power","Electricity",[
   ["!Are all cables in good condition, with no bare wires or taped joints?", "There are damaged cables, bare wires or taped joints."],
   ["!Are cables off the ground and away from water?", "Cables lie on the ground or in water."],
@@ -738,9 +742,9 @@ const GROUPS=[
   ["!Do people, steel bars and machines stay far from overhead power lines?", "Work is too close to overhead power lines."],
   ["Are electric boards closed, dry and away from the public?", "An electric board is open, wet or easy to touch."],
   ["Are machines and the generator earthed?", "A machine or the generator is not earthed.", "Earthing is a wire to the ground that makes a fault less dangerous."],
-  ["Does only an electrician connect wires?", "People who are not electricians connect wires."]]],
+  ["@Does only an electrician connect wires?", "People who are not electricians connect wires."]]],
  ["machine","Machines, lifting and vehicles",[
-  ["Are machines used only by trained people?", "Untrained people use machines."],
+  ["@Are machines used only by trained people?", "Untrained people use machines."],
   ["!Do the mixer, saw and grinder have their safety covers?", "A machine has no safety cover."],
   ["!Are hooks, ropes and belts for lifting in good condition and strong enough?", "Lifting hooks, ropes or belts are damaged or too weak for the load."],
   ["!Is everyone kept away from under a hanging load?", "People stand or walk under a hanging load."],
@@ -754,17 +758,17 @@ const GROUPS=[
   ["Are fuel, paint and thinner closed and away from fire?", "Fuel, paint or thinner is open or near fire."],
   ["!Are generators, stoves and charcoal fires kept out of closed rooms?", "A generator, stove or charcoal fire is in a closed room.", "The smoke has a gas you cannot smell. It can kill people while they sleep."]]],
  ["help","Emergency and welfare",[
-  ["Is the first-aid box full, and does someone know first aid?", "The first-aid box is not full, or nobody knows first aid."],
-  ["Can everyone see the emergency numbers 112, 110 and 113?", "The emergency numbers are not on display.", "112 ambulance, 110 fire, 113 police."],
-  ["Is the way out clear, and can an ambulance come in?", "The way out or the way for an ambulance is blocked."],
-  ["Is there clean drinking water and a clean toilet?", "There is no clean drinking water or clean toilet."],
+  ["~Is the first-aid box full, and does someone know first aid?", "The first-aid box is not full, or nobody knows first aid."],
+  ["~Can everyone see the emergency numbers 112, 110 and 113?", "The emergency numbers are not on display.", "112 ambulance, 110 fire, 113 police."],
+  ["~Is the way out clear, and can an ambulance come in?", "The way out or the way for an ambulance is blocked."],
+  ["~Is there clean drinking water and a clean toilet?", "There is no clean drinking water or clean toilet."],
   ["Are accidents and near accidents written down and reported?", "Accidents are not written down or reported.", "A near accident is when nobody was hurt, but someone could have been."]]],
  ["order","Site order and the public",[
-  ["Is the site fenced, with warning signs at the gate?", "The site has no fence or warning signs."],
-  ["Are paths and stairs clear, dry and bright?", "Paths or stairs are blocked, slippery or dark."],
+  ["~Is the site fenced, with warning signs at the gate?", "The site has no fence or warning signs."],
+  ["~Are paths and stairs clear, dry and bright?", "Paths or stairs are blocked, slippery or dark."],
   ["Are stacks safe, with bricks not higher than 2 m?", "Stacks could fall, or bricks are higher than 2 m."],
   ["Are neighbours and people on the road safe from falling things?", "Things could fall on neighbours or people on the road."],
-  ["Is waste cleared every day and never thrown down from above?", "Waste is not cleared, or it is thrown down from above."]]],
+  ["~Is waste cleared every day and never thrown down from above?", "Waste is not cleared, or it is thrown down from above."]]],
  ["quality","Work quality",[
   ["Is cement kept dry and off the floor, and is old cement used first?", "Cement is wet, on the floor or used in the wrong order."],
   ["Are bricks soaked in water before use?", "Bricks are used dry."],
@@ -776,31 +780,37 @@ const GROUPS=[
   ["Is the concrete vibrated well, and are test cubes taken for big pours?", "The concrete is not vibrated well, or no test cubes were taken."],
   ["Is the concrete kept wet for at least 7 days?", "The concrete is not kept wet for 7 days.", "This is called curing. It makes the concrete strong."],
   ["Is the site diary written today?", "The site diary is not written today."]]]];
-const ck=Object.assign({s:{},n:{},site:'',by:'',custom:null},store.get('stk-safety',{}));
+const ck=Object.assign({s:{},n:{},w:{},site:'',by:'',custom:null},store.get('stk-safety',{}));
 /* keep the points people added in the older checklist */
 if(!Array.isArray(ck.custom))ck.custom=(store.get('stk-check',{}).custom||[]).map(c=>({id:c.id,t:c.t}));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map(([q,bad,hint],i)=>({id:k+'.'+i,t:q.replace(/^!/,''),bad,hint,stop:q[0]==='!'}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,bad:'Not right: '+c.t,own:true}))]]:[])];
+const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map(([q,bad,hint],i)=>({id:k+'.'+i,t:q.replace(/^[!@~]+/,''),bad,hint,stop:/^[@~]*!/.test(q),who:/^[!~]*@/.test(q),all:/^[!@]*~/.test(q)}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,bad:'Not right: '+c.t,own:true}))]]:[])];
 const keep=()=>store.set('stk-safety',ck);
+/* what is written for every No: a list of {n: name, a: what to do, f: fixed now, 'yes' or 'no'} */
+Object.entries(ck.n).forEach(([id,a])=>{if(a&&!ck.w[id])ck.w[id]=[{n:'',a,f:''}]});ck.n={};
+allItems().forEach(g=>g[2].forEach(i=>{if(i.all&&ck.s[i.id]==='na')delete ck.s[i.id]}));
+const NONE={'people.1':'No new workers'},rowsOf=id=>ck.w[id]||(ck.w[id]=[{n:'',a:'',f:''}]),fixed=id=>{const l=ck.w[id]||[];return l.length>0&&l.every(r=>r.f==='yes')};
+const rowsHTML=it=>rowsOf(it.id).map((r,i,l)=>{const w=it.who?'Name of the person':'Who will fix it',A=`<label>What to do<textarea data-k="note" data-r="a" rows="2">${esc(r.a)}</textarea></label>`,N=`<label>${w}<input data-k="note" data-r="n" autocomplete="off" value="${esc(r.n)}"></label>`;
+ return `<div class="kr" data-i="${i}">${it.who?N+A:A+N}<div class="km" role="group" aria-label="Fixed now?"><span>Fixed now?</span><button type="button" data-f="yes" aria-pressed="${r.f==='yes'}">Yes</button><button type="button" data-f="no" aria-pressed="${r.f==='no'}">No</button>${l.length>1?'<button type="button" class="kdel" data-rm>Remove</button>':''}</div></div>`}).join('')+`<button type="button" class="kadd" data-add>+ Add another ${it.who?'person':'action'}</button>`;
 const MARK=[['ok','Yes'],['fix','No'],['na','Not here']];
 let armed=false,open0={people:1};
 function check(){
  $('kSite').value=ck.site;$('kBy').value=ck.by;
- $('kList').innerHTML=allItems().map(([k,g,l],gi,ga)=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Danger</em>':''}</p>${it.hint?`<p class="kh">${it.hint}</p>`:''}<div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.map(([v,x])=>`<button type="button" data-m="${v}">${x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><input data-k="note" placeholder="What to do, and who will do it?" aria-label="What to do about: ${esc(it.t)}" value="${esc(ck.n[it.id]||'')}" hidden></div>`).join('')}<button type="button" class="knext" data-next="${k}">${gi===ga.length-1?'Finish':'Next section'}</button></details>`).join('');
+ $('kList').innerHTML=allItems().map(([k,g,l],gi,ga)=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Danger</em>':''}</p>${it.hint?`<p class="kh">${it.hint}</p>`:''}<div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.filter(([v])=>v!=='na'||!it.all).map(([v,x])=>`<button type="button" data-m="${v}">${v==='na'&&NONE[it.id]||x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><div class="kw" hidden></div></div>`).join('')}<button type="button" class="knext" data-next="${k}">${gi===ga.length-1?'Finish':'Next section'}</button></details>`).join('');
  marks();
 }
 function marks(){
- const G=allItems(),c={ok:0,fix:0,na:0},bad=[];let total=0;
+ const G=allItems(),c={ok:0,fix:0,na:0,now:0},bad=[],now=[];let total=0;
  G.forEach(([k,g,l])=>{const el=$('kList').querySelector(`[data-g="${k}"]`);let done=0,fx=0;
-  l.forEach(it=>{total++;const m=ck.s[it.id],row=[...el.querySelectorAll('.kp')].find(x=>x.dataset.id===it.id);if(m){c[m]++;done++}if(m==='fix'){fx++;bad.push(it)}
-   row.dataset.m=m||'';row.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));row.querySelector('input').hidden=m!=='fix'});
+  l.forEach(it=>{total++;const m=ck.s[it.id],row=[...el.querySelectorAll('.kp')].find(x=>x.dataset.id===it.id);if(m){done++;if(m==='fix'&&fixed(it.id)){c.now++;now.push(it)}else{c[m]++;if(m==='fix'){fx++;bad.push(it)}}}
+   row.dataset.m=m||'';row.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));const w=row.querySelector('.kw');w.hidden=m!=='fix';if(m==='fix'&&!w.firstChild)w.innerHTML=rowsHTML(it)});
   const s=el.querySelector('.kc');s.textContent=fx?`${fx} to fix`:done===l.length?'Done':`${done} of ${l.length}`;s.className='kc'+(fx?' bad':done===l.length?' good':'');
   const ab=el.querySelector('.kall');if(ab)ab.textContent=l.every(it=>ck.s[it.id]==='na')?'Undo':'Not on site today'});
- const done=c.ok+c.fix+c.na;
+ const done=c.ok+c.fix+c.na+c.now;
  $('kBig').innerHTML=`<span class="n">${done}</span><small>of ${total}</small>`;$('kMeter').style.width=(total?done/total*100:0)+'%';
- $('kRows').innerHTML=[['Yes, safe',c.ok],['No, must be fixed',c.fix],['Not here',c.na],['Not checked yet',total-done]].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
+ $('kRows').innerHTML=[['Yes, safe',c.ok],['No, must be fixed',c.fix],...(c.now?[['No, but fixed now',c.now]]:[]),['Not here',c.na],['Not checked yet',total-done]].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('');
  const st=bad.filter(b=>b.stop),ot=bad.filter(b=>!b.stop),ul=l=>`<ul>${l.map(b=>`<li>${esc(b.bad)}</li>`).join('')}</ul>`;
- $('kFix').innerHTML=(st.length?`<div class="kstop" role="alert"><b>Stop this work until it is fixed</b>${ul(st)}</div>`:'')+(ot.length?`<div class="kfixl"><b>Must be fixed</b>${ul(ot)}</div>`:'');
+ $('kFix').innerHTML=(st.length?`<div class="kstop" role="alert"><b>Stop this work until it is fixed</b>${ul(st)}</div>`:'')+(ot.length?`<div class="kfixl"><b>Must be fixed</b>${ul(ot)}</div>`:'')+(now.length?`<div class="kfixl"><b>Fixed now</b>${ul(now)}</div>`:'');
  fit();
 }
 /* the report: pages are drawn on a canvas, so every language works, and then put into a PDF file */
@@ -820,27 +830,32 @@ function reportPDF(){
  const head=t=>{need(56);y+=14;T(t,M,y+10,14,800,INK);y+=20};
  const now=new Date(),day=now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),time=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
  const GR=allItems(),all=GR.flatMap(([k,t,l])=>l.map(it=>({...it,g:t,m:ck.s[it.id]||''}))),of=m=>all.filter(i=>i.m===m);
- const bad=of('fix'),stop=bad.filter(i=>i.stop),rest=bad.filter(i=>!i.stop),ok=of('ok').length,na=of('na').length,left=of('').length;
+ const no=of('fix'),now2=no.filter(i=>fixed(i.id)),bad=no.filter(i=>!fixed(i.id)),stop=bad.filter(i=>i.stop),rest=bad.filter(i=>!i.stop),ok=of('ok').length,na=of('na').length,left=of('').length;
  start();
  g.fillStyle=RED;g.fillRect(0,0,W,84);T('Site Safety Report',M,40,24,800,'#fff');T(day+', '+time,M,62,11.5,400,'#fff');y=104;
  [['Site',ck.site||'Not written'],['Checked by',ck.by||'Not written']].forEach(([a,b])=>{const l=wrap(b,X-M-90,12,700);T(a,M,y+4,12,400,MUTE);l.forEach((t,n)=>T(t,M+90,y+4+n*16,12,700,INK));y+=l.length*16+4});
  y+=6;
- const msg=stop.length?['STOP WORK',`${stop.length===1?'1 danger':stop.length+' dangers'} must be fixed before work goes on.`,RED]:bad.length?['FIX SOON',`${bad.length===1?'1 point':bad.length+' points'} must be fixed.`,'#a35a00']:left?['NO PROBLEM FOUND SO FAR','Some points were not checked yet.',GREEN]:['NO PROBLEM FOUND','Every point was checked or is not on this site.',GREEN];
+ const msg=stop.length?['STOP WORK',`${stop.length===1?'1 danger':stop.length+' dangers'} must be fixed before work goes on.`,RED]:bad.length?['FIX SOON',`${bad.length===1?'1 point':bad.length+' points'} must be fixed.`,'#a35a00']:now2.length?['ALL PROBLEMS FIXED',`${now2.length===1?'1 point was':now2.length+' points were'} not right, and fixed now.${left?' Some points were not checked yet.':''}`,GREEN]:left?['NO PROBLEM FOUND SO FAR','Some points were not checked yet.',GREEN]:['NO PROBLEM FOUND','Every point was checked or is not on this site.',GREEN];
  box(M,y,X-M,54,msg[2],8);T(msg[0],M+16,y+23,17,800,'#fff');T(msg[1],M+16,y+41,12,400,'#fff');y+=66;
- const bw=(X-M-24)/4;[[ok,'Yes, safe',GREEN],[bad.length,'Must be fixed',RED],[na,'Not here',MUTE],[left,'Not checked',MUTE]].forEach(([n,t,c],i)=>{const x=M+i*(bw+8);box(x,y,bw,48,SOFT);T(String(n),x+bw/2,y+24,19,800,c,'center');T(t,x+bw/2,y+39,10.5,400,INK,'center')});y+=60;
+ const tiles=[[ok,'Yes, safe',GREEN],[bad.length,'Must be fixed',RED],...(now2.length?[[now2.length,'Fixed now',GREEN]]:[]),[na,'Not here',MUTE],[left,'Not checked',MUTE]],bw=(X-M-8*(tiles.length-1))/tiles.length;tiles.forEach(([n,t,c],i)=>{const x=M+i*(bw+8);box(x,y,bw,48,SOFT);T(String(n),x+bw/2,y+24,19,800,c,'center');T(t,x+bw/2,y+39,10.5,400,INK,'center')});y+=60;
  if(left){T(`This inspection is not finished: ${left} of ${all.length} points were not checked.`,M,y+6,11,700,RED);y+=14}
  const list=(title,l,c)=>{if(!l.length)return;head(title);l.forEach((it,n)=>{
-  const a=wrap(it.bad,X-M-40,12.5,700),b=wrap(ck.n[it.id]?'What to do: '+ck.n[it.id]:'What to do: ______________________________________________',X-M-40,11.5,400),h=a.length*16+b.length*15+30;
-  need(h+6);box(M,y,X-M,h,SOFT);g.fillStyle=c;g.fillRect(M,y,4,h);T(String(n+1),M+20,y+20,13,800,c,'center');
-  let q=y+20;a.forEach(t=>{T(t,M+34,q,12.5,700,INK);q+=16});b.forEach(t=>{T(t,M+34,q,11.5,400,INK);q+=15});T(it.g,M+34,q,9.5,400,MUTE);y+=h+6})};
- list('Dangers: stop this work now',stop,RED);list('Other points to fix',rest,'#a35a00');
+  /* one strip for the problem, then one strip for each person or action, so long lists can go on to the next page */
+  const strip=(h,draw)=>{if(y+h>H-52){finish();start()}g.fillStyle=SOFT;g.fillRect(M,y,X-M,h);g.fillStyle=c;g.fillRect(M,y,4,h);draw();y+=h};
+  const a=wrap(it.bad,X-M-50,12.5,700),rows=(ck.w[it.id]||[]).filter(r=>r.n.trim()||r.a.trim()||r.f),many=rows.length>1,line='_'.repeat(44);
+  need(a.length*16+68);strip(a.length*16+25,()=>{T(String(n+1),M+20,y+20,13,800,c,'center');a.forEach((t,i)=>T(t,M+34,y+20+i*16,12.5,700,INK));T(it.g,M+34,y+20+a.length*16-2,9.5,400,MUTE)});
+  (rows.length?rows:[{n:'',a:'',f:''}]).forEach((r,i)=>{const L=it.who?[['Name',r.n],['What to do',r.a]]:[['What to do',r.a],['Who will fix it',r.n]],x=M+34+(many?22:0),W2=X-x-94-10,ll=L.map(([k,v])=>[k,v.trim()?wrap(v.trim(),W2,11.5,700):[line]]),h=ll.reduce((q,l)=>q+l[1].length*15,0)+23;
+   strip(h,()=>{g.fillStyle=LINE;g.fillRect(M+34,y,X-M-44,.7);if(many)T(i+1+'.',M+34,y+16,11.5,400,MUTE);let q=y+16;ll.forEach(([k,v])=>{T(k,x,q,11.5,400,MUTE);v.forEach(t=>{T(t,x+94,q,11.5,t===line?400:700,t===line?MUTE:INK);q+=15})});
+    T('Fixed now',x,q,11.5,400,MUTE);T(r.f==='yes'?'Yes':r.f==='no'?'No':'Yes  /  No',x+94,q,11.5,r.f?800:400,r.f==='yes'?GREEN:r.f==='no'?RED:MUTE)})});
+  y+=8})};
+ list('Dangers: stop this work now',stop,RED);list('Other points to fix',rest,'#a35a00');list('Not right, but fixed now',now2,GREEN);
  need(64);y+=30;[['Signature, checked by',M],['Signature, person who will fix it',W/2+10]].forEach(([t,x])=>{g.fillStyle=INK;g.fillRect(x,y,W/2-M-10,.8);T(t,x,y+13,10,400,MUTE)});y+=22;
  head('All points checked');
  GR.forEach(([k,t,l])=>{const m=l.map(it=>ck.s[it.id]||''),same=v=>m.every(a=>a===v);
   need(44);y+=6;T(t,M,y+10,11.5,800,INK);
   if(same('')||same('na')){T(same('')?'Not checked':'Not on site today',X,y+10,10.5,400,MUTE,'right');y+=18;rule(y);return}
   y+=18;rule(y);l.forEach((it,n)=>{const a=wrap(it.t,X-M-86,10.5,400);need(a.length*13+7);a.forEach((q,i)=>T(q,M,y+12+i*13,10.5,400,INK));
-   const v={ok:['Yes',GREEN],fix:['NO',RED],na:['Not here',MUTE],'':['Not checked',MUTE]}[m[n]];T(v[0],X,y+12,10.5,m[n]==='na'||!m[n]?400:800,v[1],'right');y+=a.length*13+6;rule(y)})});
+   const v={ok:['Yes',GREEN],fix:['NO',RED],na:[NONE[it.id]||'Not here',MUTE],'':['Not checked',MUTE]}[m[n]];if(m[n]==='fix'&&fixed(it.id)){v[0]='No, fixed now';v[1]=GREEN}T(v[0],X,y+12,10.5,m[n]==='na'||!m[n]?400:800,v[1],'right');y+=a.length*13+6;rule(y)})});
  finish();
  /* page numbers, then each page as a picture inside the PDF */
  const enc=new TextEncoder(),parts=[],off=[];let len=0;const put=a=>{const u=typeof a==='string'?enc.encode(a):a;parts.push(u);len+=u.length},obj=(n,f)=>{off[n]=len;put(n+' 0 obj\n');f();put('\nendobj\n')};
@@ -861,14 +876,19 @@ $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.next){const d=b.closest('details'),n=d.nextElementSibling;d.open=false;if(n){n.open=true;n.scrollIntoView({block:'start'});n.querySelector('summary').focus({preventScroll:true})}else document.querySelector('#p-checklist .result').scrollIntoView({block:'start'});return}
  if(b.dataset.all){const l=allItems().find(g=>g[0]===b.dataset.all)[2],un=l.every(i=>ck.s[i.id]==='na');l.forEach(i=>{if(un)delete ck.s[i.id];else if(!ck.s[i.id]||ck.s[i.id]==='ok')ck.s[i.id]='na'});keep();marks();return}
  const id=b.closest('.kp').dataset.id;
- if('del' in b.dataset){ck.custom=ck.custom.filter(c=>c.id!==id);delete ck.s[id];delete ck.n[id];keep();check();return}
- const m=b.dataset.m;if(ck.s[id]===m)delete ck.s[id];else ck.s[id]=m;keep();marks()});
+ if('del' in b.dataset){ck.custom=ck.custom.filter(c=>c.id!==id);delete ck.s[id];delete ck.w[id];keep();check();return}
+ const kr=b.closest('.kw');
+ if(kr){const it=allItems().flatMap(g=>g[2]).find(i=>i.id===id),l=rowsOf(id),r=b.closest('.kr'),n=r?+r.dataset.i:0;
+  if('add' in b.dataset)l.push({n:'',a:'',f:''});else if('rm' in b.dataset)l.splice(n,1);else l[n].f=l[n].f===b.dataset.f?'':b.dataset.f;
+  keep();kr.innerHTML=rowsHTML(it);marks();
+  if('add' in b.dataset)kr.querySelector('.kr:nth-last-child(2) [data-r]').focus();else(kr.querySelector(`[data-i="${n}"] [data-f="${b.dataset.f}"]`)||kr.querySelector('.kadd')).focus({preventScroll:true});return}
+ const m=b.dataset.m;if(!m)return;if(ck.s[id]===m)delete ck.s[id];else ck.s[id]=m;keep();marks()});
 $('kList').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g){if(e.target.open)open0[g]=1;else delete open0[g]}},true);
-$('kList').addEventListener('input',e=>{const p=e.target.closest('.kp');if(!p)return;ck.n[p.dataset.id]=e.target.value;keep()});
+$('kList').addEventListener('input',e=>{const p=e.target.closest('.kr');if(!p)return;rowsOf(p.closest('.kp').dataset.id)[+p.dataset.i][e.target.dataset.r]=e.target.value;keep()});
 $('kSite').addEventListener('input',e=>{ck.site=e.target.value;keep()});$('kBy').addEventListener('input',e=>{ck.by=e.target.value;keep()});
 $('kAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('kText').value.trim();if(!t)return;ck.custom.push({id:'c'+Date.now(),t});$('kText').value='';open0.own=1;keep();check()});
 $('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Tap again to clear all answers';setTimeout(()=>{armed=false;$('kReset').textContent='Start new inspection'},4000);return}
- armed=false;ck.s={};ck.n={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All answers cleared. Your own points are kept.';check()});
+ armed=false;ck.s={};ck.w={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All answers cleared. Your own points are kept.';check()});
 const canSend=(()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['a'],'a.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
 $('kShare').hidden=!canSend;if(!canSend)$('kSave').className='primary';
 $('kShare').addEventListener('click',()=>{if(!ready())return;navigator.share({files:[reportPDF()]}).then(()=>$('kMsg').textContent='Report sent.').catch(e=>{if(e.name!=='AbortError')$('kMsg').textContent='Sharing did not work. Press Save PDF, then send the file.'})});
