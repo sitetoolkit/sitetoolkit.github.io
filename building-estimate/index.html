@@ -4,24 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Building material estimate from built-up area: cement, steel, sand, bricks | Druk Quantity Calculator</title>
-<meta name="description" content="Free building material calculator. Enter the built-up area to get cement, TMT bars, sand, aggregates, boulders, bricks or blocks and timber, and save it as an Excel file.">
+<meta name="description" content="Free building material calculator for houses, offices, schools, hospitals, PEB and more. Enter the built-up area to get cement, steel, sand, aggregates, boulders, bricks or blocks and timber.">
 <link rel="canonical" href="https://sitetoolkit.github.io/building-estimate/">
 <meta name="author" content="Ugyen Gayleg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Building material estimate from built-up area: cement, steel, sand, bricks">
-<meta property="og:description" content="Free building material calculator. Enter the built-up area to get cement, TMT bars, sand, aggregates, boulders, bricks or blocks and timber, and save it as an Excel file.">
+<meta property="og:description" content="Free building material calculator for houses, offices, schools, hospitals, PEB and more. Enter the built-up area to get cement, steel, sand, aggregates, boulders, bricks or blocks and timber.">
 <meta property="og:url" content="https://sitetoolkit.github.io/building-estimate/">
 <meta property="og:site_name" content="Druk Quantity Calculator">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Building material estimate", "url": "https://sitetoolkit.github.io/building-estimate/", "description": "Free building material calculator. Enter the built-up area to get cement, TMT bars, sand, aggregates, boulders, bricks or blocks and timber, and save it as an Excel file.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Building material estimate", "item": "https://sitetoolkit.github.io/building-estimate/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Building material estimate", "url": "https://sitetoolkit.github.io/building-estimate/", "description": "Free building material calculator for houses, offices, schools, hospitals, PEB and more. Enter the built-up area to get cement, steel, sand, aggregates, boulders, bricks or blocks and timber.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Building material estimate", "item": "https://sitetoolkit.github.io/building-estimate/"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tools.css?v=7">
+<link rel="stylesheet" href="../tools.css?v=9">
 </head>
 <body data-page="building-estimate" data-kinds="">
 <header class="hero small"><div class="wrap">
  <div class="top"><a href="../"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>Druk Quantity Calculator</a></div>
  <h1>Building material estimate</h1>
- <p>Enter the built-up area to get cement, steel, sand, aggregates, boulders, bricks and timber for the whole building.</p>
+ <p>Enter the built-up area and choose the type of building to get cement, steel, sand, aggregates, boulders, walls and timber.</p>
 </div></header>
 <nav class="pages" aria-label="All tools"><div class="wrap"><a href="../">Home</a><a href="../building-estimate/" aria-current="page">Building</a><a href="../brick-calculator/">Bricks</a><a href="../concrete-calculator/">Concrete</a><a href="../plaster-calculator/">Plaster</a><a href="../emi-calculator/">EMI</a><a href="../unit-converter/">Units</a><a href="../site-checklist/">Checklist</a></div></nav>
 <main><div class="wrap">
@@ -29,22 +29,28 @@
  <div class="grid">
   <div>
    <h2>Your building</h2>
-   <p class="lead">Enter the built-up area to get all the main materials.</p>
+   <p class="lead">Fill in what you know. The answer changes at once.</p>
    <div class="fields">
     <div class="full"><label for="nm">Project name</label><input id="nm" data-k="nm" autocomplete="off" placeholder="Name of the project"></div>
-    <div><label for="un">Measure in</label><select id="un"><option value="ft">Square feet</option><option value="m">Square metres</option></select></div>
-    <div><label for="ar">Built-up area, all floors (<span id="uA">sq ft</span>)</label><input id="ar" data-k="ar" type="number" inputmode="decimal" min="0" value="2000"></div>
-    <div><label for="fl">Number of floors</label><select id="fl"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
-    <div><label for="ty">Size of the structure</label><select id="ty"><option value="light">Light (small, 1 floor)</option><option value="normal" selected>Normal (house, office)</option><option value="heavy">Heavy (halls, long spans)</option></select></div><div class="full"><label for="st">How is it built?</label><select id="st"><option value="rcc">RCC frame</option><option value="trad">RCC frame + traditional timber</option><option value="stone">Stone walls + traditional timber</option></select></div>
-    <div class="full" data-for-st="rcc trad"><label for="wl">Walls</label><select id="wl"><option value="brick">Bricks</option><option value="block">Concrete blocks, 400 × 200 × 200 mm</option></select></div>
-    <div><label for="so">Stone layer under the ground floor (inch)</label><input id="so" data-k="so" type="number" inputmode="decimal" min="0" value="6"></div>
-    <div data-for-st="rcc trad"><label for="sw">Stone walls, if any (<span id="uW">cft</span>)</label><input id="sw" data-k="sw" type="number" inputmode="decimal" min="0" value="0"></div><div data-for-st="stone"><label for="wL">Stone walls: total length on one floor (<span data-l>ft</span>)</label><input id="wL" data-k="wL" type="number" inputmode="decimal" min="0" value=""></div><div data-for-st="stone"><label for="wH">Height of one floor (<span data-l>ft</span>)</label><input id="wH" data-k="wH" type="number" inputmode="decimal" min="0" value="10"></div><div data-for-st="stone"><label for="wT">Stone wall thickness (inch)</label><input id="wT" data-k="wT" type="number" inputmode="decimal" min="0" value="24"></div><div data-for-st="trad stone"><label for="tt">Traditional timber, total (cft)</label><input id="tt" data-k="tt" type="number" inputmode="decimal" min="0" value=""></div>
-    <div><label for="en">Engineered timber, if known (cft)</label><input id="en" data-k="en" type="number" inputmode="decimal" min="0" value=""></div>
-    <div><label for="ws">Wastage (%)</label><input id="ws" data-k="ws" type="number" inputmode="decimal" min="0" value="5"></div>
+    <div><label for="un">Measure in</label><select id="un"><option value="ft" selected>Feet and inches</option><option value="m">Metres and mm</option></select></div><div><label for="ar">Built-up area, all floors (<span data-u="a">sq ft</span>)</label><input id="ar" data-k="ar" type="number" inputmode="decimal" min="0" value="2000"></div>
+    <div class="full"><label for="fl">Number of floors</label><select id="fl"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></div>
+    <div class="full"><label for="ty">Use of the building</label><select id="ty"><optgroup label="Homes"><option value="house1">House, 1 floor</option><option value="house" selected>House, 2 or more floors</option><option value="flats">Apartments</option></optgroup><optgroup label="Business"><option value="office">Office</option><option value="shop">Shop or commercial building</option><option value="hotel">Hotel, resort or guest house</option><option value="store">Store or warehouse</option><option value="factory">Factory or workshop</option><option value="parking">Parking building</option></optgroup><optgroup label="Public"><option value="school">School, college or hostel</option><option value="clinic">Clinic or health centre</option><option value="hospital">Hospital</option><option value="gov">Government or community building</option><option value="hall">Big hall, theatre or sports hall</option></optgroup><optgroup label="Spiritual and wellness"><option value="wellness">Healing, wellness or meditation centre</option><option value="temple">Lhakhang, temple or monastery building</option></optgroup></select></div>
+    <div class="full"><label for="st">Type of structure</label><select id="st"><optgroup label="Concrete"><option value="rcc" selected>RCC frame</option><option value="precast">Precast concrete (made in a factory)</option></optgroup><optgroup label="Steel"><option value="steel">Steel frame with concrete floors</option><option value="peb">PEB (pre-engineered steel building)</option><option value="lgsf">Light steel frame (LGSF)</option></optgroup><optgroup label="Walls carry the load"><option value="load">Load-bearing brick or block walls</option><option value="stone">Load-bearing stone walls</option><option value="earth">Rammed earth walls</option></optgroup><optgroup label="Timber"><option value="timber">Timber frame</option></optgroup></select></div>
+    <div class="full"><label for="wl" id="wlN">Walls</label><select id="wl"></select></div>
    </div>
+   <div class="ded" data-on="main" hidden><h3 id="mwN">Stone walls</h3><p>Measure the main walls on one floor. The calculator repeats them for every floor.</p><div class="fields"><div class="full"><label for="wL">Total length (<span data-u="l">ft</span>)</label><input id="wL" data-k="wL" type="number" inputmode="decimal" min="0" value=""></div><div><label for="wH">Height of one floor (<span data-u="l">ft</span>)</label><input id="wH" data-k="wH" type="number" inputmode="decimal" min="0" value="10"></div><div><label for="wT">Thickness (<span data-u="t">inch</span>)</label><input id="wT" data-k="wT" type="number" inputmode="decimal" min="0" value="24"></div></div></div>
+   <div class="ded"><h3>Stone for the site</h3><p>This is only for the boulders. Not sure? Leave it as it is.</p><div class="fields">
+    <div class="full"><label for="so">Stone packing under the ground floor</label><select id="so"><option value="0">No stone packing</option><option value="4">4 inch (100 mm)</option><option value="6" selected>6 inch (150 mm), usual</option><option value="9">9 inch (230 mm)</option><option value="12">12 inch (300 mm)</option></select></div>
+    <div class="full"><label for="rw">Stone retaining wall or boundary wall?</label><select id="rw"><option value="no" selected>No</option><option value="yes">Yes</option></select></div>
+    <div class="full" data-on="rw" hidden><label for="sL">Total length (<span data-u="l">ft</span>)</label><input id="sL" data-k="sL" type="number" inputmode="decimal" min="0" value=""></div><div data-on="rw" hidden><label for="sH">Height (<span data-u="l">ft</span>)</label><input id="sH" data-k="sH" type="number" inputmode="decimal" min="0" value="6"></div><div data-on="rw" hidden><label for="sT">Average thickness (<span data-u="t">inch</span>)</label><input id="sT" data-k="sT" type="number" inputmode="decimal" min="0" value="24"></div>
+   </div></div>
+   <div class="ded"><h3>Timber and wastage</h3><div class="fields">
+    <div class="full"><label for="tr">Traditional or structural timber?</label><select id="tr"><option value="no" selected>No, only doors and windows</option><option value="yes">Yes (rabsel, roof, frame)</option></select></div><div class="full" data-on="tr" hidden><label for="tt">Quantity of that timber (cft)</label><input id="tt" data-k="tt" type="number" inputmode="decimal" min="0" value=""></div>
+    <div><label for="en">Engineered timber (cft)</label><input id="en" data-k="en" type="number" inputmode="decimal" min="0" value=""></div><div><label for="ws">Wastage (%)</label><input id="ws" data-k="ws" type="number" inputmode="decimal" min="0" value="5"></div>
+   </div></div>
    <details><summary>Change the rates per sq ft</summary>
     <div class="fields">
-     <div><label for="rC">Cement (bags)</label><input id="rC" data-k="rC" type="number" inputmode="decimal" min="0" value="0.4"></div><div><label for="rS">TMT bars (kg)</label><input id="rS" data-k="rS" type="number" inputmode="decimal" min="0" value="4"></div><div><label for="rN">Sand (cft)</label><input id="rN" data-k="rN" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rA">Aggregates (cft)</label><input id="rA" data-k="rA" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rB">Bricks (nos)</label><input id="rB" data-k="rB" type="number" inputmode="decimal" min="0" value="8"></div><div><label for="rT">Timber (cft)</label><input id="rT" data-k="rT" type="number" inputmode="decimal" min="0" value="0.06"></div>
+     <div><label for="rC">Cement (bags)</label><input id="rC" data-k="rC" type="number" inputmode="decimal" min="0" value="0.4"></div><div><label for="rS">TMT bars (kg)</label><input id="rS" data-k="rS" type="number" inputmode="decimal" min="0" value="4"></div><div><label for="rN">Sand (cft)</label><input id="rN" data-k="rN" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rA">Aggregates (cft)</label><input id="rA" data-k="rA" type="number" inputmode="decimal" min="0" value="1.5"></div><div><label for="rP">Structural steel (kg)</label><input id="rP" data-k="rP" type="number" inputmode="decimal" min="0" value="0"></div><div><label for="rB">Walls (as number of bricks)</label><input id="rB" data-k="rB" type="number" inputmode="decimal" min="0" value="8"></div><div><label for="rT">Door and window timber (cft)</label><input id="rT" data-k="rT" type="number" inputmode="decimal" min="0" value="0.06"></div>
      <div class="full"><button type="button" id="reR">Use the usual rates again</button></div>
     </div>
    </details>
@@ -62,20 +68,33 @@
 </section>
 <div class="text">
 <h2>Usual rates for each sq ft of built-up area</h2>
-<div class="scroll"><table><thead><tr><th>Material</th><th>Light</th><th>Normal</th><th>Heavy</th></tr></thead><tbody><tr><td>Cement</td><td>0.35 bag</td><td>0.40 bag</td><td>0.50 bag</td></tr><tr><td>TMT bars</td><td>3.0 kg</td><td>4.0 kg</td><td>4.5 kg</td></tr><tr><td>Sand</td><td>1.2 cft</td><td>1.5 cft</td><td>1.8 cft</td></tr><tr><td>Aggregates</td><td>1.3 cft</td><td>1.5 cft</td><td>2.0 cft</td></tr><tr><td>Bricks</td><td>8</td><td>8</td><td>10</td></tr></tbody></table></div>
-<p>These are thumb rules for RCC frame buildings, such as the ones published by <a href="https://www.bricknbolt.com/blogs-and-articles/construction-guide/construction-material-quantity-estimation-for-1000-sqft-of-house-construction">Brick&amp;Bolt</a> and <a href="https://civil-engineering-calculators.com/Quantity-Estimator/Construction-Cost-Estimator-Calculator">Civil Engineering Calculators</a>. Published rates are not all the same, so treat the answer as a starting point.</p>
-<h2>How is it built?</h2>
-<ul><li><b>RCC frame:</b> columns and beams in RCC, with brick or block walls.</li><li><b>RCC frame + traditional timber:</b> the same, and you enter the timber for rabsel, cornices and roof.</li><li><b>Stone walls + traditional timber:</b> enter the wall length, floor height and wall thickness. The calculator works out the boulders, and the cement and sand for the mortar. Bricks start at 0. If the inside walls are brick, enter a brick rate.</li></ul>
-<p>Doors and windows are not deducted from the stone walls. For stone buildings the cement and steel rates start from the light ones, because the walls carry the load. RCC bands for earthquakes, a raft or a basement need more.</p>
+<p>For an RCC frame with brick walls:</p>
+<div class="scroll"><table><thead><tr><th>Use of the building</th><th>Cement, bags</th><th>TMT bars, kg</th><th>Sand, cft</th><th>Aggregates, cft</th><th>Bricks</th></tr></thead><tbody><tr><td>House, 1 floor</td><td>0.35</td><td>3.0</td><td>1.2</td><td>1.3</td><td>8</td></tr><tr><td>House of 2 or more floors, apartments</td><td>0.40</td><td>4.0</td><td>1.5</td><td>1.5</td><td>8</td></tr><tr><td>Office, shop, hotel, school, clinic, warehouse, community or wellness centre</td><td>0.45</td><td>5.0</td><td>1.6</td><td>1.7</td><td>8</td></tr><tr><td>Hospital, big hall, factory, parking</td><td>0.50</td><td>5.5</td><td>1.8</td><td>2.0</td><td>10</td></tr></tbody></table></div>
+<p>These are middle values of published thumb rules, such as <a href="https://www.bricknbolt.com/blogs-and-articles/construction-guide/construction-material-quantity-estimation-for-1000-sqft-of-house-construction">Brick&amp;Bolt</a> and <a href="https://civil-engineering-calculators.com/Quantity-Estimator/Construction-Cost-Estimator-Calculator">Civil Engineering Calculators</a>. Published rates give houses, commercial buildings and heavy buildings only. Hospitals and halls are placed in the heavy group because of their loads and spans.</p>
+<h2>Types of structure</h2>
+<ul>
+<li><b>RCC frame:</b> concrete columns and beams carry the load. The walls only fill the gaps.</li>
+<li><b>Precast concrete:</b> the parts are made in a factory. The materials are counted like RCC.</li>
+<li><b>Steel frame:</b> steel columns and beams with concrete floors. Counted with 50 kg of structural steel for each m² of floor.</li>
+<li><b>PEB:</b> a steel building made in a factory, good for halls, stores and workshops. Counted with 25 kg of steel for each m², for one floor.</li>
+<li><b>Light steel frame (LGSF):</b> thin steel sections with boards. Ask the supplier for the weight.</li>
+<li><b>Load-bearing brick, block or stone walls:</b> the walls carry the load. Less steel, but thicker walls, and normally not more than 2 floors.</li>
+<li><b>Rammed earth walls:</b> traditional soil walls. The calculator gives the soil in m³.</li>
+<li><b>Timber frame:</b> enter the timber of the frame yourself.</li>
+</ul>
+<p>For steel, PEB, light steel and timber buildings, the concrete is a simple allowance for the floor and small footings. Weak soil or heavy loads need more. All these structures must be designed for earthquakes.</p>
+<h2>Walls</h2>
+<p>The calculator first finds the wall area, then changes it to the material you choose. For the same wall:</p>
+<div class="scroll"><table><thead><tr><th>Wall</th><th>For 1,000 bricks of wall</th></tr></thead><tbody><tr><td>Hollow or solid concrete blocks, 400 × 200 mm face</td><td>125 blocks</td></tr><tr><td>AAC blocks, 600 × 200 mm face</td><td>79 blocks</td></tr><tr><td>Compressed earth blocks, 300 × 150 × 90 mm</td><td>323 blocks</td></tr><tr><td>Sandwich panels, sheets, glass, timber boards or ekra</td><td>10 m²</td></tr><tr><td>Boards on both sides of a metal frame</td><td>20 m²</td></tr></tbody></table></div>
+<h2>Stone and boulders</h2>
+<ul><li><b>Stone packing</b> is the layer of boulders that is laid on the ground before the floor concrete. 6 inch is usual.</li><li><b>Retaining wall</b> holds back the soil on a slope. If you have one in stone, it can need more boulders than the building.</li></ul>
+<p>For stone walls the calculator also adds the cement and sand of the 1 : 6 mortar. Doors and windows are not deducted from stone or earth walls.</p>
 <h2>What is built-up area?</h2>
 <p>It is the area of all floors added together, with the walls included. A building of 1,000 sq ft on each floor with 2 floors has a built-up area of 2,000 sq ft.</p>
-<div class="ex"><b>Example: 2,000 sq ft, 2 floors, normal building, 5% wastage</b>
+<div class="ex"><b>Example: house, 2,000 sq ft, 2 floors, RCC frame, bricks, 5% wastage</b>
 Cement = 2,000 × 0.40 = 800 bags, plus 5% = 840 bags = 42.0 mt<br>
 TMT bars = 2,000 × 4 = 8,000 kg, plus 5% = 8,400 kg<br>
 Bricks = 2,000 × 8 = 16,000, plus 5% = 16,800</div>
-<h2>Boulders and timber are different</h2>
-<p>There is no common rate for boulders. The calculator counts the stone layer under the ground floor and any stone walls that you enter. For stone walls it also adds the cement and sand of the 1 : 6 mortar. Add retaining walls and site work yourself.</p>
-<p>The timber rate of 0.06 cft covers only frames and shutters of doors and windows. Traditional work, such as rabsel, cornices, timber floors and roof trusses, needs much more. Enter your own rate for it.</p>
 <h2>When not to use this</h2>
 <p>Do not use area rates for a chorten, statue base, dzong or a lhakhang with thick walls. They have a lot of solid material on a small floor area, so the answer would be far too low. Measure the volume of the walls and concrete for these.</p>
 <h2>Common questions</h2>
@@ -88,6 +107,6 @@ Bricks = 2,000 × 8 = 16,000, plus 5% = 16,800</div>
 </div>
 </div></main>
 <footer><div class="wrap"><span>Druk Quantity Calculator · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
-<script src="../tools.js?v=6"></script><script src="../building.js?v=2"></script>
+<script src="../tools.js?v=6"></script><script src="../building.js?v=4"></script>
 </body>
 </html>
