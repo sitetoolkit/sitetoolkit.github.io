@@ -9,9 +9,21 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 /* hero */
-.hero{background:linear-gradient(160deg,var(--brick) 0%,var(--brick-2) 100%);color:#fff;padding:22px 0 96px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(160deg,var(--brick) 0%,var(--brick-2) 100%);color:#fff;padding:22px 0 96px;position:relative}
 .top{display:flex;align-items:center;gap:10px;font-weight:700;font-stretch:112%;letter-spacing:.01em}
 .top svg{flex:none}
+/* the menu behind the three lines */
+.menu{margin:-8px -8px -8px auto;position:relative;flex:none;font-weight:600;letter-spacing:0}
+.menu summary{list-style:none;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:#fff}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{background:rgba(255,255,255,.16)}
+.menu summary:focus-visible{outline:3px solid var(--hi);outline-offset:-3px}
+.menu .x,.menu[open] .l{display:none}.menu[open] .x{display:block}
+.menu nav{position:absolute;right:0;top:56px;width:min(290px,calc(100vw - 32px));background:var(--card);border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(40,15,8,.34)}
+.menu nav a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:16px}
+.menu nav a:hover{background:var(--bg)}.menu nav a:focus-visible{outline:3px solid var(--brick);outline-offset:-3px}
+.menu nav a[aria-current=page]{background:var(--bg);color:var(--brick);font-weight:700}
+.top{position:relative;z-index:20}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;margin-top:28px}
 h1{font-size:clamp(36px,5.4vw,56px);line-height:1.04;margin:0 0 14px;font-stretch:120%;font-weight:800;text-wrap:balance}
 .hero p{margin:0;max-width:46ch;font-size:17px;color:rgba(255,255,255,.9)}
@@ -151,9 +163,6 @@ footer b{color:var(--ink)}
 /* calculator pages */
 .hero.small{padding:20px 0 30px}.hero.small h1{font-size:clamp(30px,4.6vw,46px);margin:22px 0 10px;max-width:22ch}.hero.small p{max-width:62ch}
 .top a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;min-height:44px}
-.pages{background:var(--card);border-bottom:1px solid var(--line)}.pages .wrap{display:flex;gap:4px;overflow-x:auto}
-.pages a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
-.pages a:hover{color:var(--brick)}.pages a[aria-current=page]{border-color:var(--brick)}
 .text{max-width:760px}.text h2{margin:40px 0 8px}.text h3{font-size:18px;margin:22px 0 4px}.text p{margin:0 0 12px}.text ol,.text ul{margin:0 0 14px;padding-left:1.3em}.text li{margin:6px 0}
 .text .ex{background:var(--card);margin-top:16px}.text td,.text th{white-space:normal}.text .scroll+p{margin-top:14px}
 .text a{color:light-dark(var(--brick),#f0a08c)}

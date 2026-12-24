@@ -31,9 +31,21 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 /* hero */
-.hero{background:linear-gradient(160deg,var(--brick) 0%,var(--brick-2) 100%);color:#fff;padding:22px 0 96px;position:relative;overflow:hidden}
+.hero{background:linear-gradient(160deg,var(--brick) 0%,var(--brick-2) 100%);color:#fff;padding:22px 0 96px;position:relative}
 .top{display:flex;align-items:center;gap:10px;font-weight:700;font-stretch:112%;letter-spacing:.01em}
 .top svg{flex:none}
+/* the menu behind the three lines */
+.menu{margin:-8px -8px -8px auto;position:relative;flex:none;font-weight:600;letter-spacing:0}
+.menu summary{list-style:none;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:#fff}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{background:rgba(255,255,255,.16)}
+.menu summary:focus-visible{outline:3px solid var(--hi);outline-offset:-3px}
+.menu .x,.menu[open] .l{display:none}.menu[open] .x{display:block}
+.menu nav{position:absolute;right:0;top:56px;width:min(290px,calc(100vw - 32px));background:var(--card);border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(40,15,8,.34)}
+.menu nav a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:16px}
+.menu nav a:hover{background:var(--bg)}.menu nav a:focus-visible{outline:3px solid var(--brick);outline-offset:-3px}
+.menu nav a[aria-current=page]{background:var(--bg);color:var(--brick);font-weight:700}
+.top{position:relative;z-index:20}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;margin-top:28px}
 h1{font-size:clamp(36px,5.4vw,56px);line-height:1.04;margin:0 0 14px;font-stretch:120%;font-weight:800;text-wrap:balance}
 .hero p{margin:0;max-width:46ch;font-size:17px;color:rgba(255,255,255,.9)}
@@ -178,6 +190,7 @@ footer b{color:var(--ink)}
   <div class="top">
    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="17" width="12" height="9" rx="1.5" fill="#fff"/><rect x="16" y="17" width="12" height="9" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="6" width="12" height="9" rx="1.5" fill="#f2c200"/></svg>
    Druk Quantity Calculator
+<!--menu--><details class="menu"><summary aria-label="Menu"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path class="l" d="M3 6h20M3 13h20M3 20h20"/><path class="x" d="M5 5l16 16M21 5L5 21"/></svg></summary><nav aria-label="All tools"><a href="./" aria-current="page">Home</a><a href="building-estimate/">Building material estimate</a><a href="brick-calculator/">Brick calculator</a><a href="concrete-calculator/">Concrete calculator</a><a href="plaster-calculator/">Plaster calculator</a><a href="emi-calculator/">Loan / EMI calculator</a><a href="unit-converter/">Unit converter</a><a href="site-checklist/">Site safety checklist</a></nav></details><script>{const m=document.querySelector('.menu');addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('nav a'))m.open=false});addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}});addEventListener('pageshow',()=>m.open=false)}</script><!--/menu-->
   </div>
   <div class="hero-grid">
    <div>
