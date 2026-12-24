@@ -86,10 +86,10 @@ function notes(c){
  if($('rw').value==='yes'&&!c.extra)miss.push('Enter the length of the stone retaining or boundary wall.');
  if($('so').value==='own'&&!val('sp'))miss.push('Enter the thickness of the stone packing.');
  if(k==='timber'&&!c.trad)miss.push('Enter the timber of the frame.');
- if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and enter it under Calculate with, own quantities.');
+ if(k==='lgsf'&&!val('rP'))miss.push('Ask the supplier for the weight of the light steel and type it under Do you have figures from a finished building.');
  if((k==='load'||own(k))&&c.fl>2)miss.push('Load-bearing walls are normally used only up to 2 floors. Ask a structural engineer.');
  if(k==='peb'&&c.fl>1)miss.push('The PEB steel weight is for one floor. More floors need more steel, so ask the supplier.');
- if($('ty').value==='temple')miss.push('Thick walls, statue bases and chortens need much more than these rates.');
+ if($('ty').value==='temple')miss.push('Thick walls, statue bases and chortens need much more than this.');
  return miss;
 }
 /* ---- the PDF report: pages are drawn on a canvas, so every language works ---- */
@@ -117,7 +117,7 @@ function report(){
  const miss=notes(c);if(miss.length){head('Please check');miss.forEach(t=>{const l=wrap(t,X-M-14,11,400);need(l.length*15+4);T('•',M,y+10,11,800,RED);l.forEach((a,n)=>T(a,M+14,y+10+n*15,11,400,INK));y+=l.length*15+4})}
  y+=12;const end=wrap('This is a rough estimate for early planning. Do not order from it. The final quantities must come from the drawings, the bar bending schedule and the BoQ.',X-M-24,11,700);need(end.length*15+20);g.fillStyle=SOFT;g.fillRect(M,y,X-M,end.length*15+18);g.fillStyle=RED;g.fillRect(M,y,4,end.length*15+18);end.forEach((t,n)=>T(t,M+16,y+20+n*15,11,700,INK));y+=end.length*15+18;
  const rt=[['Cement',val('rC')+' bag'],['TMT bars',val('rS')+' kg'],['Sand',val('rN')+' cft'],['Aggregates',val('rA')+' cft'],...(val('rP')?[['Structural steel',val('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',val('rB')+' nos']]:[]),['Door and window timber',val('rT')+' cft']],cw=(X-M-20)/2;
- need(44+Math.ceil(rt.length/2)*18);head('Rates used, for each sq ft of built-up area');
+ need(44+Math.ceil(rt.length/2)*18);head('Material needed for 1 sq ft of built-up area');
  for(let i=0;i<rt.length;i+=2){need(18);[0,1].forEach(n=>{const v=rt[i+n];if(v){const x=M+n*(cw+20);T(v[0],x,y+11,10.5,400,MUTE);T(v[1],x+cw,y+11,10.5,700,INK,'right')}});y+=18}
  finish();
  const enc=new TextEncoder(),ps=[],off=[];let L=0;const put=a=>{const u=typeof a==='string'?enc.encode(a):a;ps.push(u);L+=u.length},obj=(n,f)=>{off[n]=L;put(n+' 0 obj\n');f();put('\nendobj\n')};
