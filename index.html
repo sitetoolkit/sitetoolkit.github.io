@@ -360,8 +360,10 @@ footer b{color:var(--ink)}
    <h2>Site safety checklist</h2>
    <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write the name and what to do.</p>
    <div class="fields">
-    <div><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
+    <div class="full"><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
     <div><label for="kBy">Checked by</label><input id="kBy" data-k="by" autocomplete="name" placeholder="Your name"></div>
+    <div><label for="kRole">Designation</label><input id="kRole" data-k="role" autocomplete="organization-title" list="kRoles" placeholder="Example: Site engineer"></div>
+    <datalist id="kRoles"><option value="Site engineer"><option value="Site supervisor"><option value="Safety officer"><option value="Project manager"><option value="Contractor"><option value="Foreman"></datalist><datalist id="kJobs"><option value="Mason"><option value="Helper"><option value="Carpenter"><option value="Bar bender"><option value="Electrician"><option value="Plumber"><option value="Welder"><option value="Painter"><option value="Machine operator"><option value="Driver"><option value="Supervisor"><option value="Visitor"></datalist>
    </div>
    <div id="kList"></div>
    <form class="addrow" id="kAdd">
@@ -780,22 +782,22 @@ const GROUPS=[
   ["Is the concrete vibrated well, and are test cubes taken for big pours?", "The concrete is not vibrated well, or no test cubes were taken."],
   ["Is the concrete kept wet for at least 7 days?", "The concrete is not kept wet for 7 days.", "This is called curing. It makes the concrete strong."],
   ["Is the site diary written today?", "The site diary is not written today."]]]];
-const ck=Object.assign({s:{},n:{},w:{},site:'',by:'',custom:null},store.get('stk-safety',{}));
+const ck=Object.assign({s:{},n:{},w:{},site:'',by:'',role:'',custom:null},store.get('stk-safety',{}));
 /* keep the points people added in the older checklist */
 if(!Array.isArray(ck.custom))ck.custom=(store.get('stk-check',{}).custom||[]).map(c=>({id:c.id,t:c.t}));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const allItems=()=>[...GROUPS.map(([k,g,l])=>[k,g,l.map(([q,bad,hint],i)=>({id:k+'.'+i,t:q.replace(/^[!@~]+/,''),bad,hint,stop:/^[@~]*!/.test(q),who:/^[!~]*@/.test(q),all:/^[!@]*~/.test(q)}))]),...(ck.custom.length?[['own','My own points',ck.custom.map(c=>({id:c.id,t:c.t,bad:'Not right: '+c.t,own:true}))]]:[])];
 const keep=()=>store.set('stk-safety',ck);
-/* what is written for every No: a list of {n: name, a: what to do, f: fixed now, 'yes' or 'no'} */
+/* what is written for every No: a list of {n: name, r: role at site, a: what to do, f: fixed now, 'yes' or 'no'} */
 Object.entries(ck.n).forEach(([id,a])=>{if(a&&!ck.w[id])ck.w[id]=[{n:'',a,f:''}]});ck.n={};
 allItems().forEach(g=>g[2].forEach(i=>{if(i.all&&ck.s[i.id]==='na')delete ck.s[i.id]}));
 const NONE={'people.1':'No new workers'},rowsOf=id=>ck.w[id]||(ck.w[id]=[{n:'',a:'',f:''}]),fixed=id=>{const l=ck.w[id]||[];return l.length>0&&l.every(r=>r.f==='yes')};
-const rowsHTML=it=>rowsOf(it.id).map((r,i,l)=>{const w=it.who?'Name of the person':'Who will fix it',A=`<label>What to do<textarea data-k="note" data-r="a" rows="2">${esc(r.a)}</textarea></label>`,N=`<label>${w}<input data-k="note" data-r="n" autocomplete="off" value="${esc(r.n)}"></label>`;
- return `<div class="kr" data-i="${i}">${it.who?N+A:A+N}<div class="km" role="group" aria-label="Fixed now?"><span>Fixed now?</span><button type="button" data-f="yes" aria-pressed="${r.f==='yes'}">Yes</button><button type="button" data-f="no" aria-pressed="${r.f==='no'}">No</button>${l.length>1?'<button type="button" class="kdel" data-rm>Remove</button>':''}</div></div>`}).join('')+`<button type="button" class="kadd" data-add>+ Add another ${it.who?'person':'action'}</button>`;
+const rowsHTML=it=>rowsOf(it.id).map((r,i,l)=>{const w=it.who?'Name of the person':'Who will fix it',A=`<label>What to do<textarea data-k="note" data-r="a" rows="2">${esc(r.a)}</textarea></label>`,N=`<label>${w}<input data-k="note" data-r="n" autocomplete="off" value="${esc(r.n)}"></label>`,J=`<label>Role at site<input data-k="note" data-r="r" autocomplete="off" list="kJobs" placeholder="Example: Mason" value="${esc(r.r||'')}"></label>`;
+ return `<div class="kr" data-i="${i}">${it.who?N+J+A:A+N}<div class="km" role="group" aria-label="Fixed now?"><span>Fixed now?</span><button type="button" data-f="yes" aria-pressed="${r.f==='yes'}">Yes</button><button type="button" data-f="no" aria-pressed="${r.f==='no'}">No</button>${l.length>1?'<button type="button" class="kdel" data-rm>Remove</button>':''}</div></div>`}).join('')+`<button type="button" class="kadd" data-add>+ Add another ${it.who?'person':'action'}</button>`;
 const MARK=[['ok','Yes'],['fix','No'],['na','Not here']];
 let armed=false,open0={people:1};
 function check(){
- $('kSite').value=ck.site;$('kBy').value=ck.by;
+ $('kSite').value=ck.site;$('kBy').value=ck.by;$('kRole').value=ck.role;
  $('kList').innerHTML=allItems().map(([k,g,l],gi,ga)=>`<details class="kg" data-g="${k}"${open0[k]?' open':''}><summary><b>${g}</b><span class="kc"></span></summary>${['height','scaffold','dig','form','machine'].includes(k)?`<button type="button" class="kall" data-all="${k}">Not on site today</button>`:''}${l.map(it=>`<div class="kp" data-id="${esc(it.id)}"><p id="t_${esc(it.id)}">${esc(it.t)}${it.stop?' <em>Danger</em>':''}</p>${it.hint?`<p class="kh">${it.hint}</p>`:''}<div class="km" role="group" aria-labelledby="t_${esc(it.id)}">${MARK.filter(([v])=>v!=='na'||!it.all).map(([v,x])=>`<button type="button" data-m="${v}">${v==='na'&&NONE[it.id]||x}</button>`).join('')}${it.own?'<button type="button" class="kdel" data-del>Remove</button>':''}</div><div class="kw" hidden></div></div>`).join('')}<button type="button" class="knext" data-next="${k}">${gi===ga.length-1?'Finish':'Next section'}</button></details>`).join('');
  marks();
 }
@@ -833,7 +835,7 @@ function reportPDF(){
  const no=of('fix'),now2=no.filter(i=>fixed(i.id)),bad=no.filter(i=>!fixed(i.id)),stop=bad.filter(i=>i.stop),rest=bad.filter(i=>!i.stop),ok=of('ok').length,na=of('na').length,left=of('').length;
  start();
  g.fillStyle=RED;g.fillRect(0,0,W,84);T('Site Safety Report',M,40,24,800,'#fff');T(day+', '+time,M,62,11.5,400,'#fff');y=104;
- [['Site',ck.site||'Not written'],['Checked by',ck.by||'Not written']].forEach(([a,b])=>{const l=wrap(b,X-M-90,12,700);T(a,M,y+4,12,400,MUTE);l.forEach((t,n)=>T(t,M+90,y+4+n*16,12,700,INK));y+=l.length*16+4});
+ [['Site',ck.site||'Not written'],['Checked by',ck.by||'Not written'],['Designation',ck.role||'Not written']].forEach(([a,b])=>{const l=wrap(b,X-M-90,12,700);T(a,M,y+4,12,400,MUTE);l.forEach((t,n)=>T(t,M+90,y+4+n*16,12,700,INK));y+=l.length*16+4});
  y+=6;
  const msg=stop.length?['STOP WORK',`${stop.length===1?'1 danger':stop.length+' dangers'} must be fixed before work goes on.`,RED]:bad.length?['FIX SOON',`${bad.length===1?'1 point':bad.length+' points'} must be fixed.`,'#a35a00']:now2.length?['ALL PROBLEMS FIXED',`${now2.length===1?'1 point was':now2.length+' points were'} not right, and fixed now.${left?' Some points were not checked yet.':''}`,GREEN]:left?['NO PROBLEM FOUND SO FAR','Some points were not checked yet.',GREEN]:['NO PROBLEM FOUND','Every point was checked or is not on this site.',GREEN];
  box(M,y,X-M,54,msg[2],8);T(msg[0],M+16,y+23,17,800,'#fff');T(msg[1],M+16,y+41,12,400,'#fff');y+=66;
@@ -842,9 +844,9 @@ function reportPDF(){
  const list=(title,l,c)=>{if(!l.length)return;head(title);l.forEach((it,n)=>{
   /* one strip for the problem, then one strip for each person or action, so long lists can go on to the next page */
   const strip=(h,draw)=>{if(y+h>H-52){finish();start()}g.fillStyle=SOFT;g.fillRect(M,y,X-M,h);g.fillStyle=c;g.fillRect(M,y,4,h);draw();y+=h};
-  const a=wrap(it.bad,X-M-50,12.5,700),rows=(ck.w[it.id]||[]).filter(r=>r.n.trim()||r.a.trim()||r.f),many=rows.length>1,line='_'.repeat(44);
+  const a=wrap(it.bad,X-M-50,12.5,700),rows=(ck.w[it.id]||[]).filter(r=>r.n.trim()||r.a.trim()||(r.r||'').trim()||r.f),many=rows.length>1,line='_'.repeat(44);
   need(a.length*16+68);strip(a.length*16+25,()=>{T(String(n+1),M+20,y+20,13,800,c,'center');a.forEach((t,i)=>T(t,M+34,y+20+i*16,12.5,700,INK));T(it.g,M+34,y+20+a.length*16-2,9.5,400,MUTE)});
-  (rows.length?rows:[{n:'',a:'',f:''}]).forEach((r,i)=>{const L=it.who?[['Name',r.n],['What to do',r.a]]:[['What to do',r.a],['Who will fix it',r.n]],x=M+34+(many?22:0),W2=X-x-94-10,ll=L.map(([k,v])=>[k,v.trim()?wrap(v.trim(),W2,11.5,700):[line]]),h=ll.reduce((q,l)=>q+l[1].length*15,0)+23;
+  (rows.length?rows:[{n:'',a:'',f:''}]).forEach((r,i)=>{const L=it.who?[['Name',r.n],['Role at site',r.r||''],['What to do',r.a]]:[['What to do',r.a],['Who will fix it',r.n]],x=M+34+(many?22:0),W2=X-x-94-10,ll=L.map(([k,v])=>[k,v.trim()?wrap(v.trim(),W2,11.5,700):[line]]),h=ll.reduce((q,l)=>q+l[1].length*15,0)+23;
    strip(h,()=>{g.fillStyle=LINE;g.fillRect(M+34,y,X-M-44,.7);if(many)T(i+1+'.',M+34,y+16,11.5,400,MUTE);let q=y+16;ll.forEach(([k,v])=>{T(k,x,q,11.5,400,MUTE);v.forEach(t=>{T(t,x+94,q,11.5,t===line?400:700,t===line?MUTE:INK);q+=15})});
     T('Fixed now',x,q,11.5,400,MUTE);T(r.f==='yes'?'Yes':r.f==='no'?'No':'Yes  /  No',x+94,q,11.5,r.f?800:400,r.f==='yes'?GREEN:r.f==='no'?RED:MUTE)})});
   y+=8})};
@@ -885,7 +887,7 @@ $('kList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  const m=b.dataset.m;if(!m)return;if(ck.s[id]===m)delete ck.s[id];else ck.s[id]=m;keep();marks()});
 $('kList').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g){if(e.target.open)open0[g]=1;else delete open0[g]}},true);
 $('kList').addEventListener('input',e=>{const p=e.target.closest('.kr');if(!p)return;rowsOf(p.closest('.kp').dataset.id)[+p.dataset.i][e.target.dataset.r]=e.target.value;keep()});
-$('kSite').addEventListener('input',e=>{ck.site=e.target.value;keep()});$('kBy').addEventListener('input',e=>{ck.by=e.target.value;keep()});
+$('kSite').addEventListener('input',e=>{ck.site=e.target.value;keep()});$('kBy').addEventListener('input',e=>{ck.by=e.target.value;keep()});$('kRole').addEventListener('input',e=>{ck.role=e.target.value;keep()});
 $('kAdd').addEventListener('submit',e=>{e.preventDefault();const t=$('kText').value.trim();if(!t)return;ck.custom.push({id:'c'+Date.now(),t});$('kText').value='';open0.own=1;keep();check()});
 $('kReset').addEventListener('click',()=>{if(!armed){armed=true;$('kReset').textContent='Tap again to clear all answers';setTimeout(()=>{armed=false;$('kReset').textContent='Start new inspection'},4000);return}
  armed=false;ck.s={};ck.w={};keep();$('kReset').textContent='Start new inspection';$('kMsg').textContent='All answers cleared. Your own points are kept.';check()});

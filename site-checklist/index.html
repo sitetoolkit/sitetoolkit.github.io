@@ -15,7 +15,7 @@
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Site safety checklist", "url": "https://sitetoolkit.github.io/site-checklist/", "description": "Free construction site safety checklist for site engineers and supervisors: safety gear, height, scaffolding, excavation, electricity, lifting, fire. Answer Yes or No on your phone and share a PDF report.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BTN"}, "author": {"@type": "Person", "name": "Ugyen Gayleg"}, "isPartOf": {"@type": "WebSite", "name": "Druk Quantity Calculator", "url": "https://sitetoolkit.github.io/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Druk Quantity Calculator", "item": "https://sitetoolkit.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Site safety checklist", "item": "https://sitetoolkit.github.io/site-checklist/"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../tools.css?v=14">
+<link rel="stylesheet" href="../tools.css?v=15">
 </head>
 <body data-page="site-checklist" data-kinds="">
 <header class="hero small"><div class="wrap">
@@ -30,8 +30,10 @@
    <h2>Your inspection</h2>
    <p class="lead">Walk around the site and answer each question. If the answer is <b>No</b>, write the name and what to do.</p>
    <div class="fields">
-    <div><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
+    <div class="full"><label for="kSite">Site</label><input id="kSite" data-k="site" autocomplete="off" placeholder="Name of the site"></div>
     <div><label for="kBy">Checked by</label><input id="kBy" data-k="by" autocomplete="name" placeholder="Your name"></div>
+    <div><label for="kRole">Designation</label><input id="kRole" data-k="role" autocomplete="organization-title" list="kRoles" placeholder="Example: Site engineer"></div>
+    <datalist id="kRoles"><option value="Site engineer"><option value="Site supervisor"><option value="Safety officer"><option value="Project manager"><option value="Contractor"><option value="Foreman"></datalist><datalist id="kJobs"><option value="Mason"><option value="Helper"><option value="Carpenter"><option value="Bar bender"><option value="Electrician"><option value="Plumber"><option value="Welder"><option value="Painter"><option value="Machine operator"><option value="Driver"><option value="Supervisor"><option value="Visitor"></datalist>
    </div>
    <div id="kList"></div>
    <form class="addrow" id="kAdd">
@@ -57,7 +59,7 @@
 </section>
 <div class="text">
 <h2>How to use it on site</h2>
-<ol><li>Write the site and your name.</li><li>Open a section and answer each question.</li><li><b>Yes</b> means it is safe. <b>No</b> means it must be fixed. <b>Not here</b> means this work is not on your site today. Questions that are true for every site have only Yes and No.</li><li>For every <b>No</b>, write the name and what to do. Press <b>Add another person</b> if there are more people. Then answer <b>Fixed now?</b> with Yes or No.</li><li>Press <b>Share PDF report</b> and choose WhatsApp or email. On a computer, press <b>Save PDF</b>.</li><li>Next time, check the fixed points first.</li></ol>
+<ol><li>Write the site, your name and your designation.</li><li>Open a section and answer each question.</li><li><b>Yes</b> means it is safe. <b>No</b> means it must be fixed. <b>Not here</b> means this work is not on your site today. Questions that are true for every site have only Yes and No.</li><li>For every <b>No</b>, write the name, the role at site and what to do. Press <b>Add another person</b> if there are more people. Then answer <b>Fixed now?</b> with Yes or No.</li><li>Press <b>Share PDF report</b> and choose WhatsApp or email. On a computer, press <b>Save PDF</b>.</li><li>Next time, check the fixed points first.</li></ol>
 <h2>When to stop work</h2>
 <p>If you answer <b>No</b> to a question marked <b>Danger</b>, take people out of the danger first. Then fix it, check it yourself, and only then let the work start again. Do not leave it for the end of the day.</p>
 <h2>Numbers to remember</h2>
@@ -80,6 +82,6 @@
 </div>
 </div></main>
 <footer><div class="wrap"><span>Druk Quantity Calculator · Author: <b>Ugyen Gayleg</b>, VBPL (Civil Engineer)</span><span>Figures are estimates for planning. Check with your engineer or bank before relying on them.</span></div></footer>
-<script src="../tools.js?v=7"></script>
+<script src="../tools.js?v=8"></script>
 </body>
 </html>
