@@ -18,11 +18,13 @@ const MASONRY=['brick','cbrick','solid','cseb'],own=k=>k==='stone'||k==='earth';
 const choices=k=>k==='load'?MASONRY:own(k)?['none',...Object.keys(WALL).filter(w=>w!=='none')]:Object.keys(WALL);
 /* timber work: [wooden roof, wooden upper floors, share of the outside with rabsel and cornice, name in the report, explanation] */
 const WOOD={doors:[0,0,0,'doors and windows','Counts only the frames and shutters of doors and windows.'],later:[0,0,0,'doors and windows only for now','Counts only doors and windows for now. Come back when you know more.'],roof:[1,0,0,'with wooden roof','Adds the wooden frame of the roof.'],
- front:[1,0,0.25,'with wooden roof, rabsel and cornice in front','Adds a wooden roof, and rabsel and cornice on the front side.'],full:[1,1,1,'full traditional work','Adds a wooden roof, wooden upper floors, and rabsel and cornice on all four sides.'],own:[0,0,0,'quantity entered','Enter what you know. Doors and windows are counted already.']};
+ front:[1,0,0.25,'with wooden roof, rabsel and cornice in front','Adds a wooden roof, and rabsel and cornice on the front side.'],full:[1,1,1,'full traditional work','Adds a wooden roof, wooden upper floors, and rabsel and cornice on all four sides.'],own:[0,0,0,'quantity entered, with doors and windows','Enter only the other wood. Doors and windows are added for you.']};
+/* the same explanations when the doors and windows are not wood */
+const NOWOOD={doors:'No wood is counted.',later:'No wood is counted for now. Come back when you know more.',own:'Enter all the wood of the building.'};
 /* m³ of wood, from usual member sizes: 0.035 for 1 m² of roof, 0.053 for 1 m² of floor, 0.104 for 1 m of outside wall on each floor, 0.024 for 1 m² of timber frame */
 function wood(k,A,fl,kind){const [r,f,s]=WOOD[k],foot=A*SQFT/fl,round=4*Math.sqrt(foot)*1.1;return r*foot*1.4*0.035+f*foot*(fl-1)*0.053+s*round*fl*0.104+(kind==='timber'&&k!=='own'?A*SQFT*0.024:0)}
 const RID=['rC','rS','rN','rA','rB'],SAND=1.6,AGG=1.5,STONE=1.5; /* tonnes in one loose m³ */
-const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws','vu','rm',...RID];
+const KEY='stk-building2',IN=['nm','un','ar','fl','ty','st','wl','wL','wH','wT','dw','tr','tt','tu','so','sp','su','rw','sL','sH','sT','rT','rP','en','eu','ws','vu','rm',...RID];
 const list=(id,o,v)=>{$(id).innerHTML=o.map(([a,b])=>`<option value="${a}">${b}</option>`).join('');$(id).value=v;if(!$(id).value)$(id).value=o[0][0]};
 const wallList=v=>list('wl',choices($('st').value).map(k=>[k,WALL[k][0]]),v);
 let old={};try{old=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -58,7 +60,7 @@ function calc(){
  const wall=extra+(kind==='stone'?main:0),earth=kind==='earth'?main:0,trad=$('tr').value==='own'?cft('tt','tu'):wood($('tr').value,A,fl,kind)/CFT,stone=soling+wall*1.15; /* 1.15 m³ of stone for 1 m³ of wall */
  const mor=wall*0.33*1.33,R=RID.map(val),pcs=W[3]==='nos'; /* dry mortar 1 : 6 in the stone walls */
  /* [key, name, rate, unit of the rate, factor to the final unit, added, final unit, decimals] */
- const L=[['sand','Sand',R[2],'cft',CFT*SAND,mor*6/7*SAND,'mt',1],['boulder','Boulders',0,'','',stone*STONE,'mt',1],['agg','Aggregates',R[3],'cft',CFT*AGG,0,'mt',1],['timber','Timber',val('rT'),'cft',1,trad,'cft',0],
+ const L=[['sand','Sand',R[2],'cft',CFT*SAND,mor*6/7*SAND,'mt',1],['boulder','Boulders',0,'','',stone*STONE,'mt',1],['agg','Aggregates',R[3],'cft',CFT*AGG,0,'mt',1],['timber','Timber',$('dw').value==='none'?0:val('rT'),'cft',1,trad,'cft',0],
   ['cement','Cement',R[0],'bags',0.05,mor/7/0.0347*0.05,'mt',1],['steel','TMT bars',R[1],'kg',1,0,'kg',0],['brick',pcs?W[1]:'Bricks or blocks',pcs?R[4]:0,'bricks',pcs?W[2]:1,0,'nos',0]];
  if(val('rP')||FRAME[kind])L.push(['frame','Structural steel',val('rP'),'kg',1,0,'kg',0]);
  if(W[3]==='m²')L.push(['panel',W[1],R[4],'bricks',W[2],0,'m²',0]);
@@ -106,6 +108,7 @@ function report(){
  if(own(c.kind))info.push([c.kind==='earth'?'Rammed earth walls':'Main stone walls',`${val('wL')} ${len} long on each floor, ${val('wH')} ${len} high, ${val('wT')} ${thk} thick`]);
  info.push(['Stone packing',pack()?($('so').value==='own'?`${val('sp')} ${pick('su')}`:`${val('so')} inch (${Math.round(val('so')*2.54)*10} mm)`)+' under the ground floor':'None']);
  if(c.extra)info.push(['Retaining or boundary wall',`Stone, ${val('sL')} ${len} long, ${val('sH')} ${len} high, ${val('sT')} ${thk} thick`]);
+ info.push(['Doors and windows',pick('dw')]);
  info.push(['Wastage',val('ws')+'%, included']);
  info.forEach(([a,b])=>{const l=wrap(b,X-M-160,11.5,700);need(l.length*15+4);T(a,M,y+10,11.5,400,MUTE);l.forEach((t,n)=>T(t,M+160,y+10+n*15,11.5,700,INK));y+=l.length*15+4});
  const COL=[M+252,M+332,M+415,X-8],bar=()=>{g.fillStyle=SOFT;g.fillRect(M,y,X-M,24);T('Material',M+8,y+16,10.5,700,INK);['Weight (mt)','Volume (m³)','Volume (cft)','panel' in q?'Number or area':'Number'].forEach((t,n)=>T(t,COL[n],y+16,10.5,700,INK,'right'));y+=24};
@@ -115,11 +118,12 @@ function report(){
  const R=[['Cement',fmt(q.cement,1),'','',fmt(Math.ceil(q.cement/0.05-1e-6))+' bags'],bulk('Sand',q.sand,SAND),bulk('Aggregates',q.agg,AGG),bulk('Boulders',q.boulder,STONE),kg('TMT bars',q.steel)];
  if('frame' in q)R.push(q.frame?kg('Structural steel',q.frame):['Structural steel','','','','Not entered']);
  if(q.brick)R.push([nm('brick'),'','','',fmt(q.brick)+' nos']);if('panel' in q)R.push([nm('panel'),'','','',fmt(q.panel)+' m²']);if('earth' in q)R.push(['Soil for the walls (rammed)','',fmt(q.earth,1),fmt(q.earth/CFT),'']);
- R.push(wood1(`Timber (${WOOD[$('tr').value][3]})`,q.timber));R.push(c.eng?wood1('Engineered timber',c.eng):['Engineered timber','','','','To be decided']);
+ const no=$('dw').value==='none',tn=no&&{doors:'no wood work',later:'not decided yet',own:'quantity entered'}[$('tr').value]||WOOD[$('tr').value][3];
+ R.push(wood1(`Timber (${tn}${c.kind==='timber'&&$('tr').value!=='own'?', and building frame':''})`,q.timber));R.push(c.eng?wood1('Engineered timber',c.eng):['Engineered timber','','','','To be decided']);
  R.forEach(([a,...v])=>{const l=wrap(a,178,11.5,400),h=l.length*14+11;if(y+h>H-50){finish();start();bar()}l.forEach((t,n)=>T(t,M+8,y+17+n*14,11.5,400,INK));v.forEach((t,n)=>T(t||'–',COL[n],y+17,11.5,t?700:400,t?INK:MUTE,'right'));y+=h;rule()});
  const miss=notes(c);if(miss.length){head('Please check');miss.forEach(t=>{const l=wrap(t,X-M-14,11,400);need(l.length*15+4);T('•',M,y+10,11,800,RED);l.forEach((a,n)=>T(a,M+14,y+10+n*15,11,400,INK));y+=l.length*15+4})}
  y+=12;const end=wrap('This is a rough estimate for early planning. Do not order from it. The final quantities must come from the drawings, the bar bending schedule and the BoQ.',X-M-24,11,700);need(end.length*15+20);g.fillStyle=SOFT;g.fillRect(M,y,X-M,end.length*15+18);g.fillStyle=RED;g.fillRect(M,y,4,end.length*15+18);end.forEach((t,n)=>T(t,M+16,y+20+n*15,11,700,INK));y+=end.length*15+18;
- const r3=i=>+val(i).toFixed(3),rt=[['Cement',r3('rC')+' bag'],['TMT bars',r3('rS')+' kg'],['Sand',r3('rN')+' cft'],['Aggregates',r3('rA')+' cft'],...(val('rP')?[['Structural steel',r3('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',r3('rB')+' nos']]:[]),['Door and window timber',r3('rT')+' cft']],cw=(X-M-20)/2;
+ const r3=i=>+val(i).toFixed(3),rt=[['Cement',r3('rC')+' bag'],['TMT bars',r3('rS')+' kg'],['Sand',r3('rN')+' cft'],['Aggregates',r3('rA')+' cft'],...(val('rP')?[['Structural steel',r3('rP')+' kg']]:[]),...(val('rB')?[['Walls, counted as bricks',r3('rB')+' nos']]:[]),...($('dw').value==='none'?[]:[['Door and window timber',r3('rT')+' cft']])],cw=(X-M-20)/2;
  need(44+Math.ceil(rt.length/2)*18);head('Material needed for 1 sq ft of built-up area');
  for(let i=0;i<rt.length;i+=2){need(18);[0,1].forEach(n=>{const v=rt[i+n];if(v){const x=M+n*(cw+20);T(v[0],x,y+11,10.5,400,MUTE);T(v[1],x+cw,y+11,10.5,700,INK,'right')}});y+=18}
  finish();
@@ -134,10 +138,10 @@ function report(){
  return new File(ps,`Material-estimate${f?'-'+f:''}.pdf`,{type:'application/pdf'});
 }
 /* ---- inputs ---- */
-const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='own',rm:$('rm').value==='own',so:$('so').value==='own'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
- $('wlN').textContent=own(k)?'Inside walls':'Walls';$('trH').textContent=WOOD[$('tr').value][4];$('mwN').textContent=k==='earth'?'Rammed earth walls':'Stone walls'};
+const parts=()=>{const k=$('st').value,on={main:own(k),rw:$('rw').value==='yes',tr:$('tr').value==='own',rm:$('rm').value==='own',rd:$('rm').value==='own'&&$('dw').value!=='none',so:$('so').value==='own'};document.querySelectorAll('[data-on]').forEach(e=>e.hidden=!on[e.dataset.on]);
+ $('wlN').textContent=own(k)?'Inside walls':'Walls';const no=$('dw').value==='none',t=$('tr').value;$('trN').textContent=no?'Other wood work':'Wood work, with doors and windows included';$('tr').options[0].textContent=no?'No other wood work':'Only doors and windows';$('tr').options[1].textContent=no?'Wooden roof':'Wooden roof too';$('trH').textContent=no&&k==='timber'&&t==='doors'?'Counts only the wooden frame of the building.':(no&&NOWOOD[t]||WOOD[t][4])+(k==='timber'&&t!=='own'?' The wooden frame of the building is added too.':'');$('mwN').textContent=k==='earth'?'Rammed earth walls':'Stone walls'};
 $('st').addEventListener('input',()=>{const k=$('st').value;wallList(own(k)?'none':k==='peb'?'panel':k==='lgsf'?'board':k==='timber'?'wood':'brick');setRates();parts()});
-$('ty').addEventListener('input',setRates);$('wl').addEventListener('input',setRates);['rw','tr','so'].forEach(i=>$(i).addEventListener('input',parts));
+$('ty').addEventListener('input',setRates);$('wl').addEventListener('input',setRates);['rw','tr','so','dw'].forEach(i=>$(i).addEventListener('input',parts));
 $('rm').addEventListener('input',()=>{setRates();parts()});
 $('un').addEventListener('input',()=>{toUnit($('un').value,true);labels()});
 /* a new unit keeps the same quantity */
